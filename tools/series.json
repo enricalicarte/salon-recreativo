@@ -1,8 +1,34 @@
 {
-  "_ayuda": "Catálogo de Alica Play. Para publicar un episodio: súbelo a YouTube como 'Oculto' y pon su código (lo que va después de watch?v= o de shorts/) en 'yt'. Sin 'yt' el episodio sale como 'Muy pronto'. estado: 'emision' (se ve), 'pronto' (próximamente). vertical: true para vídeos 9:16. Las series de '_ocultas' no se publican; para recuperarlas, muévelas a 'series'.",
+  "_ayuda": "Catálogo de Alica Play. Para publicar un episodio: súbelo a YouTube como 'Oculto' y pon su código (lo que va después de watch?v= o de shorts/) en 'yt'. Sin 'yt' el episodio sale como 'Muy pronto'. estado: 'emision' (se ve), 'pronto' (próximamente). vertical: true para vídeos 9:16. Las series de '_ocultas' no se publican; para recuperarlas, muévelas a 'series'. Una serie con 'playlist' (código de lista de YouTube) carga sus episodios sola desde esa lista al abrir Alica Play.",
   "destacada": "lloguer",
   "destacada_peques": "lloguer",
   "series": [
+    {
+      "slug": "villabobo",
+      "titulo": "VILLABOBO",
+      "logo": "villabobo",
+      "estado": "emision",
+      "peques": false,
+      "edad": "7+",
+      "anio": 2026,
+      "generos": [
+        "Humor absurdo",
+        "Animación 3D",
+        "Shorts"
+      ],
+      "idiomas": "Castellano",
+      "gancho": "El pueblo más tranquilo del mundo… hasta que pasa lo más absurdo.",
+      "sinopsis": "En Villabobo nunca pasa nada… hasta que pasa lo más absurdo. Episodios cortos en un pueblo de bloques donde cada día sus vecinos la lían con una tontería nueva. Cada episodio se entiende solo: puedes verlos en el orden que quieras.",
+      "creador": "Enric Alicarte",
+      "estilo": "Animación 3D de bloques · formato vertical",
+      "color": "#2f7fe0",
+      "vertical": true,
+      "playlist": "PLF55Yqm9sFyc",
+      "canal": "https://www.youtube.com/@villabobo",
+      "nota_ep": "Nuevos episodios cada día",
+      "temporadas": [],
+      "extras": []
+    },
     {
       "slug": "lloguer",
       "titulo": "LLOGUER",
@@ -179,5 +205,9 @@
       "temporadas": [],
       "extras": []
     }
+  ],
+  "destacadas": [
+    "villabobo",
+    "lloguer"
   ]
 }

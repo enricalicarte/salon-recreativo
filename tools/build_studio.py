@@ -41,6 +41,15 @@ a{color:inherit}img{display:block;max-width:100%}button{font:inherit;color:inher
 
 # ============================ ALICA PLAY ============================
 PLAY_CSS = r"""
+/* ---- series verticales y Villabobo ---- */
+.cd.vt{flex-basis:calc((100vw - 8vw - 7*.55vw)/8);aspect-ratio:9/16}
+.ec.vt .th{aspect-ratio:9/16}.ep .th.vt{aspect-ratio:9/16;width:84px;justify-self:center}
+.eps:has(.ec.vt){grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.tl.villabobo{font:900 clamp(3rem,8vw,7rem)/.92 var(--hd);letter-spacing:-.03em;color:#ffd23f;text-shadow:0 5px 0 #1f5fbf,0 10px 0 #123c80,0 16px 30px rgba(0,0,0,.45)}
+.tl.sm.villabobo{font-size:1.25rem;text-shadow:0 2px 0 #1f5fbf,0 4px 0 #123c80}.tl.mid.villabobo{font-size:clamp(2.2rem,6vw,3.6rem)}
+.bb.fade .tx,.bb.fade .art{animation:bbf .8s ease}@keyframes bbf{from{opacity:0}to{opacity:1}}
+.bbd{position:absolute;z-index:4;left:4vw;bottom:max(84px,12vh);display:flex;gap:8px}
+.bbd button{width:26px;height:5px;border-radius:3px;border:0;background:rgba(255,255,255,.35);cursor:pointer;padding:0}.bbd button.on{background:#fff}
 /* ---- intro ---- */
 .intro{position:fixed;inset:0;z-index:100;background:#000;display:grid;place-items:center;transition:opacity .6s .1s,visibility .7s}
 .intro.out{opacity:0;visibility:hidden}
@@ -96,6 +105,7 @@ PLAY_CSS = r"""
 @media (max-width:800px){
  .bb .lay{object-position:73% 45%}
  .bb .art{overflow:hidden}
+ .cd.vt{flex-basis:30vw}.eps:has(.ec.vt){grid-template-columns:repeat(2,1fr)}.tl.villabobo{font-size:2.6rem}.bbd{left:0;right:0;justify-content:center;bottom:-22px}
  .bb .agb{display:none}.bb .tl{margin-bottom:12px}.shw .hdr small{display:none}.mnav{overflow-x:auto;scrollbar-width:none}.mnav::-webkit-scrollbar{display:none}.bb .q{display:none}.bb .chip{margin-top:10px}
  .eps{grid-template-columns:1fr;gap:26px}
  .abt{grid-template-columns:1fr;padding:50px 0;gap:40px}
@@ -313,20 +323,23 @@ const visible=()=>S.filter(s=>!kids||s.peques);
 function toast(t){const x=$('#toast');x.textContent=t;x.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>x.classList.remove('on'),2600)}
 
 /* ---------- billboard ---------- */
+let bbI=0;
 function billboard(){
-  const s=BY[kids?D.destacada_peques:D.destacada]||visible()[0],bb=$('#bb');
+  const L=(D.destacadas||[D.destacada]).filter(k=>BY[k]&&(!kids||BY[k].peques));const s=BY[kids?D.destacada_peques:L[bbI%Math.max(1,L.length)]]||visible()[0],bb=$('#bb');
   bb.style.setProperty('--v','url("'+img(s,'v')+'")');
   const E=eps(s),f=E.find(ready)||E[0],pr=f&&prog[ekey(f)];
   const art=s.capas?'<div class="art" role="img" aria-label="'+esc(s.titulo)+'"><div class="par" id="par">'+s.capas.map((c,i)=>'<img class="lay l'+i+'" data-d="'+(i+1)+'" src="'+P+'img/'+c+'" alt="" '+(i?'':'fetchpriority="high"')+'>').join('')+'<div class="grn"></div></div></div>':'<div class="art" style="background-image:url(\''+img(s)+'\')" role="img" aria-label="'+esc(s.titulo)+'"></div>';
-  bb.innerHTML=art+'<div class="tx"><div class="tag"><span class="dot"></span>Serie original</div>'+logo(s)+'<p class="q">'+esc(s.gancho)+'</p><p class="sum">'+esc(s.sinopsis)+'</p>'+metaH(s)+(f?'<span class="chip">'+(f.n===1?'Piloto':'Episodio '+f.n)+(f.dur?' · '+esc(f.dur):'')+'</span>':'')+'<div class="acts" style="margin-top:20px"><button class="btn w" data-play="'+s.slug+'" type="button">'+IP+' '+(pr&&pr.t>20?'Reanudar':'Ver')+(f?' T'+f.t+':E'+f.n:'')+'</button><button class="btn g" data-info="'+s.slug+'" type="button">'+IINFO+' Más información</button></div></div><div class="agb">'+esc(s.edad)+'</div>';
+  bb.innerHTML=art+'<div class="tx"><div class="tag"><span class="dot"></span>Serie original</div>'+logo(s)+'<p class="q">'+esc(s.gancho)+'</p><p class="sum">'+esc(s.sinopsis)+'</p>'+metaH(s)+(s.nota_ep?'<span class="chip">'+esc(s.nota_ep)+'</span>':f?'<span class="chip">'+(f.n===1?'Piloto':'Episodio '+f.n)+(f.dur?' · '+esc(f.dur):'')+'</span>':'')+'<div class="acts" style="margin-top:20px"><button class="btn w" data-play="'+s.slug+'" type="button">'+IP+' '+(pr&&pr.t>20?'Reanudar':'Ver')+(f?' T'+f.t+':E'+f.n:'')+'</button><button class="btn g" data-info="'+s.slug+'" type="button">'+IINFO+' Más información</button></div></div><div class="agb">'+esc(s.edad)+'</div>'+(L.length>1&&!kids?'<div class="bbd">'+L.map((k,i)=>'<button type="button" data-bb="'+i+'" aria-label="'+esc(BY[k].titulo)+'"'+(BY[k]===s?' class="on"':'')+'></button>').join('')+'</div>':'');
+  bb.classList.remove('fade');void bb.offsetWidth;bb.classList.add('fade');
   if(!PAR.on)PAR();
+  clearTimeout(billboard.t);if(L.length>1)billboard.t=setTimeout(()=>{if(document.hidden||md.classList.contains('on')||plo.classList.contains('on')||bb.matches(':hover')){billboard();return}bbI++;billboard()},9000);
 }
 
 /* ---------- tarjetas ---------- */
 function cardS(s){const p=s.estado==='pronto',n=eps(s).filter(ready).length;
   return '<button class="cd" type="button" data-info="'+s.slug+'" data-pv="s:'+s.slug+'"><img src="'+img(s)+'" alt="" loading="lazy">'+(p?'<span class="rb p">Próximamente</span>':(n?'<span class="rb">Nuevo</span>':'<span class="rb p">Estreno pronto</span>'))+'<div class="lb">'+logo(s,'sm')+'</div></button>'}
 function cardE(e,i){const s=BY[e.s],pr=prog[ekey(e)],r=ready(e),soon=e.estado==='pronto';
-  return '<button class="cd'+(soon?' dim':'')+'" type="button" data-ep="'+ekey(e)+'" data-pv="e:'+ekey(e)+'">'+thumb(e,s,img(s,(e.n-1)%(s.slug==='lloguer'?3:5)+1))+''+(soon?'<span class="rb p">Próximamente</span>':(!r?'<span class="rb p">Muy pronto</span>':''))+(r?'<span class="pl">'+IP+'</span>':'')+'<div class="lb"><div class="et">'+(e.n?'E'+e.n+' · ':'')+esc(e.titulo)+'<small>'+esc(s.titulo)+(e.dur?' · '+esc(e.dur):'')+'</small></div></div>'+(pr&&pr.d?'<div class="pb"><i style="width:'+Math.min(100,pr.t/pr.d*100).toFixed(1)+'%"></i></div>':'')+'</button>'}
+  return '<button class="cd'+(soon?' dim':'')+(s.vertical?' vt':'')+'" type="button" data-ep="'+ekey(e)+'" data-pv="e:'+ekey(e)+'">'+thumb(e,s,img(s,(e.n-1)%(s.slug==='lloguer'?3:5)+1))+''+(soon?'<span class="rb p">Próximamente</span>':(!r?'<span class="rb p">Muy pronto</span>':''))+(r?'<span class="pl">'+IP+'</span>':'')+'<div class="lb"><div class="et">'+(e.n?'E'+e.n+' · ':'')+esc(e.titulo)+'<small>'+esc(s.titulo)+(e.dur?' · '+esc(e.dur):'')+'</small></div></div>'+(pr&&pr.d?'<div class="pb"><i style="width:'+Math.min(100,pr.t/pr.d*100).toFixed(1)+'%"></i></div>':'')+'</button>'}
 function row(t,inner,sub){if(!inner)return '';return '<section class="row"><h2>'+esc(t)+(sub?' <small>'+esc(sub)+'</small>':'')+'</h2><div class="rail"><button class="arr l" type="button" aria-label="Anterior" hidden><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="trk">'+inner+'</div><button class="arr r" type="button" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div></section>'}
 const ICL=on=>'<svg viewBox="0 0 24 24"><path d="'+(on?'M5 12l5 5 9-11':'M12 5v14M5 12h14')+'"/></svg>';
 const findE=k=>{for(const s of S)for(const e of eps(s))if(ekey(e)===k)return e;return null};
@@ -354,7 +367,7 @@ function render(){
 /* miniatura: fotograma de YouTube si el episodio está publicado; si no, la ilustración */
 function thumb(e,s,art){return e.yt?'<img src="https://i.ytimg.com/vi/'+e.yt+'/hqdefault.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src=\''+art+'\'">':'<img src="'+art+'" alt="" loading="lazy">'}
 function ecard(e,s,i){const pr=prog[ekey(e)],r=ready(e),soon=e.estado==='pronto';
-  return '<button class="ec'+(soon?' soon':'')+'" type="button" data-ep="'+ekey(e)+'"><div class="th">'+thumb(e,s,img(s,(i%3)+1))+''+(soon?'<span class="bdg">En producción</span>':(r?'<span class="bdg r">Nuevo</span>':'<span class="bdg">Muy pronto</span>'))+'<span class="num">'+e.n+'</span>'+(r?'<span class="pl">'+IP+'</span>':'')+(pr&&pr.d?'<div class="pb"><i style="width:'+Math.min(100,pr.t/pr.d*100).toFixed(1)+'%"></i></div>':'')+'</div><div class="ti">'+esc(e.titulo)+'<span>'+esc(e.dur||'')+'</span></div><p>'+esc(e.sinopsis||'')+'</p></button>'}
+  return '<button class="ec'+(soon?' soon':'')+(s.vertical?' vt':'')+'" type="button" data-ep="'+ekey(e)+'"><div class="th">'+thumb(e,s,img(s,(i%3)+1))+''+(soon?'<span class="bdg">En producción</span>':(r?'<span class="bdg r">Nuevo</span>':'<span class="bdg">Muy pronto</span>'))+'<span class="num">'+e.n+'</span>'+(r?'<span class="pl">'+IP+'</span>':'')+(pr&&pr.d?'<div class="pb"><i style="width:'+Math.min(100,pr.t/pr.d*100).toFixed(1)+'%"></i></div>':'')+'</div><div class="ti">'+esc(e.titulo)+'<span>'+esc(e.dur||'')+'</span></div><p>'+esc(e.sinopsis||'')+'</p></button>'}
 function showcase(s){const E=eps(s);let h='<div class="shw">';
   h+='<section id="sec-ep"><div class="hdr"><h2 class="s">Episodios</h2><small>Temporada 1 · '+esc(s.idiomas)+'</small></div><div class="eps">'+E.map((e,i)=>ecard(e,s,i)).join('')+'</div></section>';
   if((s.extras||[]).length)h+='<section id="sec-ex"><div class="hdr"><h2 class="s">Detrás de las cámaras</h2></div><div class="eps">'+s.extras.map((x,i)=>'<button class="ec" type="button" data-ex="'+s.slug+':'+i+'"><div class="th"><img src="'+img(s,3)+'" alt="" loading="lazy">'+(x.yt?'<span class="pl">'+IP+'</span>':'<span class="bdg">Muy pronto</span>')+'</div><div class="ti">'+esc(x.titulo)+'<span>'+esc(x.dur||'')+'</span></div><p>'+esc(x.sinopsis||'')+'</p></button>').join('')+'</div></section>';
@@ -391,9 +404,9 @@ const md=$('#md');let mdSlug=null;
 function openInfo(slug,push=true){const s=BY[slug];if(!s)return;hidePV();mdSlug=slug;
   const E=eps(s),first=E.find(ready);
   let h='<button class="x" type="button" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button><div class="hero"><img src="'+img(s)+'" alt=""><div class="tx">'+logo(s,'mid')+'<div class="acts">'+(s.estado!=='pronto'?'<button class="btn w" type="button" data-play="'+s.slug+'">'+IP+' '+(first&&prog[ekey(first)]&&prog[ekey(first)].t>20?'Reanudar':'Ver')+'</button>':'<span class="btn y" style="cursor:default">Próximamente</span>')+'<button class="cb'+(inList(s.slug)?' on':'')+'" type="button" data-list="'+s.slug+'" aria-label="Añadir a Mi lista">'+ICL(inList(s.slug))+'</button></div></div></div>';
-  h+='<div class="bd"><div class="two"><div>'+metaH(s,true)+'<p style="font-size:1.08rem"><b>'+esc(s.gancho)+'</b></p><p>'+esc(s.sinopsis)+'</p></div><div class="side"><p><b>Creada por:</b> '+esc(s.creador)+'</p><p><b>Géneros:</b> '+s.generos.map(esc).join(', ')+'</p><p><b>Estilo:</b> '+esc(s.estilo)+'</p><p><b>Edad:</b> '+esc(s.edad_txt||s.edad)+'</p><p><b>Idiomas:</b> '+esc(s.idiomas)+'</p></div></div>';
+  h+='<div class="bd"><div class="two"><div>'+metaH(s,true)+'<p style="font-size:1.08rem"><b>'+esc(s.gancho)+'</b></p><p>'+esc(s.sinopsis)+'</p></div><div class="side"><p><b>Creada por:</b> '+esc(s.creador)+'</p><p><b>Géneros:</b> '+s.generos.map(esc).join(', ')+'</p><p><b>Estilo:</b> '+esc(s.estilo)+'</p><p><b>Edad:</b> '+esc(s.edad_txt||s.edad)+'</p><p><b>Idiomas:</b> '+esc(s.idiomas)+'</p>'+(s.canal?'<p><a href="'+esc(s.canal)+'" target="_blank" rel="noopener" style="color:#fff;font-weight:700">Ver el canal en YouTube ↗</a></p>':'')+'</div></div>';
   if(E.length){h+='<h3>Episodios <small>Temporada 1</small></h3>'+E.map(e=>{const pr=prog[ekey(e)],soon=e.estado==='pronto';
-    return '<div class="ep'+(soon?' soon':'')+'" role="button" tabindex="0" data-ep="'+ekey(e)+'"><div class="n">'+e.n+'</div><div class="th">'+thumb(e,s,img(s,(e.n-1)%(s.slug==='lloguer'?3:5)+1))+''+(ready(e)?'<span class="pl">'+IP+'</span>':'')+(pr&&pr.d?'<div class="pb"><i style="width:'+Math.min(100,pr.t/pr.d*100).toFixed(1)+'%"></i></div>':'')+'</div><div><div class="t">'+esc(e.titulo)+(soon?'<span class="soonb">Próximamente</span>':(!ready(e)?'<span class="soonb">Muy pronto</span>':''))+'<span>'+esc(e.dur||'')+'</span></div><p>'+esc(e.sinopsis||'')+'</p></div></div>'}).join('')}
+    return '<div class="ep'+(soon?' soon':'')+'" role="button" tabindex="0" data-ep="'+ekey(e)+'"><div class="n">'+e.n+'</div><div class="th'+(s.vertical?' vt':'')+'">'+thumb(e,s,img(s,(e.n-1)%(s.slug==='lloguer'?3:5)+1))+''+(ready(e)?'<span class="pl">'+IP+'</span>':'')+(pr&&pr.d?'<div class="pb"><i style="width:'+Math.min(100,pr.t/pr.d*100).toFixed(1)+'%"></i></div>':'')+'</div><div><div class="t">'+esc(e.titulo)+(soon?'<span class="soonb">Próximamente</span>':(!ready(e)?'<span class="soonb">Muy pronto</span>':''))+'<span>'+esc(e.dur||'')+'</span></div><p>'+esc(e.sinopsis||'')+'</p></div></div>'}).join('')}
   else h+='<h3>Episodios</h3><p style="color:var(--mut)">Los episodios se anunciarán aquí muy pronto.</p>';
   if((s.extras||[]).length)h+='<h3>Tráiler y más</h3><div class="sim">'+s.extras.map((x,i)=>cardX(Object.assign({s:s.slug,x:i},x))).join('')+'</div>';
   const sim=visible().filter(x=>x.slug!==s.slug);if(sim.length)h+='<h3>Más títulos</h3><div class="sim">'+sim.map(cardS).join('')+'</div>';
@@ -464,6 +477,7 @@ document.addEventListener('click',ev=>{const t=ev.target;
   const li=t.closest('[data-list]');if(li){const k=li.dataset.list;list=inList(k)?list.filter(x=>x!==k):[...list,k];st.set('list',list);$$('[data-list="'+k+'"]').forEach(b=>{b.classList.toggle('on',inList(k));b.innerHTML=b.classList.contains('btn')?(inList(k)?'✓ En Mi lista':'+ Mi lista'):ICL(inList(k))});toast(inList(k)?'Añadida a Mi lista':'Quitada de Mi lista');if(view==='lista'||view==='inicio')setTimeout(render,0);return}
   const inf=t.closest('[data-info]');if(inf){ev.preventDefault();closeSearch();openInfo(inf.dataset.info);return}
   const go=t.closest('[data-go]');if(go){ev.preventDefault();if(view!=='inicio'){view='inicio';render()}const el=document.getElementById(go.dataset.go);if(el)scrollTo({top:el.getBoundingClientRect().top+scrollY-90,behavior:'smooth'});return}
+  const bd=t.closest('[data-bb]');if(bd){bbI=+bd.dataset.bb;billboard();return}
   const v=t.closest('[data-v]');if(v){view=v.dataset.v;if(view==='peques'&&!kids){}closeSearch();render();scrollTo({top:0,behavior:'smooth'});return}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(plo.classList.contains('on'))closePlayer();else if(sr.classList.contains('on'))closeSearch();else closeInfo()}
@@ -478,7 +492,25 @@ if(S.length===1){const nv='<a data-v="inicio" class="on">Inicio</a><a data-go="s
 (function(){const it=$('#intro');let seen=0;try{seen=sessionStorage.getItem('ap_intro')}catch(e){}
   if(seen||OPEN||location.search||matchMedia('(prefers-reduced-motion:reduce)').matches){it.remove();return}
   try{sessionStorage.setItem('ap_intro','1')}catch(e){}const end=()=>{it.classList.add('out');setTimeout(()=>it.remove(),800)};it.addEventListener('click',end);setTimeout(end,2000)})();
-render();
+/* ---------- series con lista de YouTube: los episodios se cargan solos ---------- */
+const cleanT=t=>String(t||'').split('|')[0].replace(/#\S+/g,'').replace(/\s+/g,' ').trim();
+function fillPL(s,ids){const tt=st.get('tt',{});s.temporadas=[{n:1,episodios:ids.map((id,i)=>({n:i+1,titulo:tt[id]?cleanT(tt[id]):'Episodio '+(i+1),yt:id,dur:s.vertical?'Short':''}))}]}
+function getPL(list){return new Promise(res=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:-9999px;top:0;width:320px;height:180px';d.setAttribute('aria-hidden','true');const x=document.createElement('div');d.appendChild(x);document.body.appendChild(d);
+  let done=0,p=null,n=0;const fin=v=>{if(done)return;done=1;try{p&&p.destroy()}catch(e){}d.remove();res(v)};
+  const poll=()=>{let a=null;try{a=p.getPlaylist()}catch(e){}if(a&&a.length)fin(a.slice());else if(++n<60)setTimeout(poll,250);else fin(null)};
+  try{p=new YT.Player(x,{host:'https://www.youtube-nocookie.com',playerVars:{listType:'playlist',list:list,autoplay:0,mute:1},events:{onReady:()=>{try{p.cuePlaylist({listType:'playlist',list:list})}catch(e){}poll()}}})}catch(e){fin(null)}
+  setTimeout(()=>fin(null),20000)})}
+async function loadPL(){const L=S.filter(s=>s.playlist);if(!L.length)return;let any=0;
+  L.forEach(s=>{const c=st.get('pl_'+s.slug,null);if(c&&c.ids&&c.ids.length){fillPL(s,c.ids);any=1}});if(any)render();
+  const r=await loadYT();if(r==='err'||!window.YT||!YT.Player)return;
+  for(const s of L){const ids=await getPL(s.playlist);if(ids&&ids.length){st.set('pl_'+s.slug,{ids:ids,t:Date.now()});fillPL(s,ids)}}
+  if(!plo.classList.contains('on'))render();if(mdSlug)openInfo(mdSlug,false);
+  /* títulos de los episodios (se guardan para la próxima visita) */
+  const tt=st.get('tt',{});let ch=0;
+  for(const s of L)for(const e of eps(s)){if(tt[e.yt])continue;try{const r2=await fetch('https://noembed.com/embed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+e.yt));const j=await r2.json();if(j&&j.title){tt[e.yt]=j.title;ch=1}}catch(err){}}
+  if(ch){st.set('tt',tt);L.forEach(s=>fillPL(s,eps(s).map(e=>e.yt)));if(!plo.classList.contains('on'))render();if(mdSlug)openInfo(mdSlug,false)}}
+
+render();loadPL();
 const q=new URLSearchParams(location.search),qs=q.get('s')||OPEN,qv=q.get('v');
 if(qv){const e=findE(qv);if(e)setTimeout(()=>playEp(e),300)}else if(qs&&BY[qs])openInfo(qs,false);
 """
@@ -651,7 +683,7 @@ def home_page():
 <section class="sec io"><p class="lbl"><span class="dot"></span>Dos puertas</p><h2 class="t">Elige por dónde entrar</h2><p class="st">El Salón Recreativo para jugar. Alica Play para ver nuestras series.</p>
 <div class="doors">
 <a class="door sal" href="salon/"><div class="bg" id="vbg">{vhtml}</div><span class="now">Nuevos juegos</span><div class="in"><span class="k"><span class="dot"></span>Juegos</span><h2>Salón<br>Recreativo</h2><p>Minijuegos gratis y sin anuncios: carreras, fútbol, ritmo, juegos con cámara y mucho más. En el móvil y en el ordenador.</p><span class="go">Entrar al Salón <i>→</i></span></div></a>
-<a class="door ply" href="play/"><div class="bg">{lay}</div><span class="now">Estreno: {e(s0['titulo'])}</span><div class="in"><span class="k"><span class="dot"></span>Series</span><h2>Alica<br><b>Play</b></h2><p>Series de animación originales, creadas en el estudio. Empezamos con {e(s0['titulo'])}.</p><span class="go">Ver series <i>→</i></span></div></a>
+<a class="door ply" href="play/"><div class="bg">{lay}</div><span class="now">Nueva serie: {e(SERIES[0]['titulo'])}</span><div class="in"><span class="k"><span class="dot"></span>Series</span><h2>Alica<br><b>Play</b></h2><p>Series de animación originales, creadas en el estudio. Ya puedes ver {e(' y '.join(x['titulo'] for x in SERIES))}.</p><span class="go">Ver series <i>→</i></span></div></a>
 </div></section>
 <section class="sec io"><div class="prem"><div class="bg"><img src="play/img/{s0['slug']}.jpg" alt="" loading="lazy"></div><div class="in"><p class="lbl"><span class="dot"></span>Estreno en Alica Play</p><h2 class="tl" aria-label="{e(s0['titulo'])}">{tl}</h2><blockquote>«{e(s0['gancho'])}»</blockquote><p>{e(s0['sinopsis'])}</p><div class="mt"><b>Nuevo</b><span>{s0['anio']}</span><span class="age">{e(s0['edad'])}</span>{f"<span>Piloto · {e(ep1['dur'])}</span>" if ep1 and ep1.get('dur') else ''}<span>{e(s0['idiomas'])}</span></div><a class="btn w" href="play/{s0['slug']}/">{ICO['play']} Ver {e(s0['titulo'])}</a></div></div></section>
 <section class="sec io"><p class="lbl"><span class="dot"></span>Salón Recreativo</p><h2 class="t">Recién llegados al Salón</h2><p class="st">Los últimos juegos que hemos estrenado o mejorado.</p><div class="bento">{bento}</div><div class="more"><a href="salon/">Ver todos los juegos →</a></div></section>

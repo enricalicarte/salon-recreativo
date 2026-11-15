@@ -18,12 +18,18 @@ J = [  # (archivo, ancho, alto, parámetros, png transparente)
     ('lloguer-1.jpg', 640, 360, '&vb=880,150,720,405', False),
     ('lloguer-2.jpg', 640, 360, '&vb=1180,90,520,292', False),
     ('lloguer-3.jpg', 640, 360, '&vb=60,140,800,450', False),
+    ('villabobo.jpg', 1600, 900, '', False, 'villabobo'),
+    ('villabobo-v.jpg', 675, 900, '&vert=1&vc=800', False, 'villabobo'),
+    ('villabobo-1.jpg', 640, 360, '&vb=40,380,640,360', False, 'villabobo'),
+    ('villabobo-2.jpg', 640, 360, '&vb=480,200,640,360', False, 'villabobo'),
+    ('villabobo-3.jpg', 640, 360, '&vb=940,330,640,360', False, 'villabobo'),
 ]
 with sync_playwright() as p:
     b = p.chromium.launch()
-    for f, w, h, q, png in J:
+    for row in J:
+        f, w, h, q, png = row[:5]; m = row[5] if len(row) > 5 else 'lloguer'
         pg = b.new_page(viewport={'width': w, 'height': h})
-        pg.goto(f'file://{here}/series_art.html?m=lloguer' + q)
+        pg.goto(f'file://{here}/series_art.html?m=' + m + q)
         pg.wait_for_timeout(250)
         pg.screenshot(path=os.path.join(out, f), type='png' if png else 'jpeg', omit_background=png, **({} if png else {'quality': 84}))
         pg.close()
