@@ -1780,6 +1780,29 @@ def _(I):
     shine(I, 160, 318, 26, 14, -35, .6)
     sparkle(I, 430, 300, 18, '#ffd23f'); sparkle(I, 90, 120, 14); sparkle(I, 182, 70, 10); sparkle(I, 470, 420, 12)
 
+@icon('linea-fit')
+def _(I):
+    bg(I, '#1b2a7a', '#0b1233', '#2cc8ff', .08)
+    # ciudad al fondo
+    I.add(''.join(f'<rect x="{x}" y="{y}" width="{w}" height="{300-y}" fill="#16205e"/>' for x, y, w in ((0, 150, 70), (60, 110, 64), (120, 170, 50), (330, 120, 60), (385, 160, 70), (450, 100, 62))))
+    I.add(''.join(f'<rect x="{x}" y="{y}" width="10" height="14" fill="#ffd60a" opacity=".55"/>' for x, y in ((16, 172), (36, 200), (76, 134), (96, 166), (346, 146), (366, 186), (402, 182), (466, 126), (486, 160))))
+    # vía en perspectiva con tres carriles
+    I.add('<path d="M196 300 L316 300 L512 512 L0 512 Z" fill="#2a3470"/>')
+    I.add(''.join(f'<path d="M{a} 300 L{b} 512" stroke="#2cc8ff" stroke-width="7" stroke-opacity=".75"/>' for a, b in ((196, 0), (236, 170), (276, 342), (316, 512))))
+    I.add(''.join(f'<path d="M{196 - (y-300)*.93:.0f} {y} H{316 + (y-300)*.93:.0f}" stroke="#ffffff" stroke-opacity=".12" stroke-width="4"/>' for y in (330, 372, 430, 500)))
+    # monedas
+    for x, y, r in ((256, 330, 14), (228, 372, 18), (330, 420, 22)):
+        I.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#ffd60a" stroke="{INK}" stroke-width="5"/><circle cx="{x-r*.3:.0f}" cy="{y-r*.3:.0f}" r="{r*.25:.0f}" fill="#fff" opacity=".7"/>')
+    # corredor-silueta de neón saltando
+    seg = [(256, 150, 256, 250), (256, 172, 196, 120), (256, 172, 320, 200), (256, 250, 200, 300), (200, 300, 222, 352), (256, 250, 318, 286), (318, 286, 300, 340)]
+    def path(w, c, o=1):
+        return ''.join(f'<path d="M{a} {b} L{c2} {d}" stroke="{c}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" opacity="{o}"/>' for a, b, c2, d in seg)
+    I.add(path(46, '#d12be0', .35) + path(30, '#ff3d4a') + path(14, '#fff'))
+    I.add('<circle cx="256" cy="118" r="30" fill="#ff3d4a"/><circle cx="256" cy="118" r="20" fill="#fff"/>')
+    # cartel de la señal
+    I.add(f'<rect x="56" y="36" width="190" height="56" rx="14" fill="#ffd60a" stroke="{INK}" stroke-width="7"/><text x="151" y="76" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="30" fill="{INK}">¡SALTA!</text>')
+    sparkle(I, 430, 70, 18, '#ffd60a'); sparkle(I, 460, 250, 12, '#2cc8ff'); sparkle(I, 70, 260, 12)
+
 for _s in ['catquiz-party','catquiz-com-es-diu-en-catala','catquiz-motle','catquiz-accents','catquiz-anagrama','catquiz-sopa-de-lletres','catquiz-lletres-perdudes','catquiz-penjat-3d','catquiz-barbarismes','catquiz-quiz-de-futbol','catquiz-roda-de-paraules','catquiz-pronoms-febles','catquiz-quiz-d-esportistes','catquiz-quiz-de-castells']:
     ICONS[_s] = (lambda f: (lambda I: (f(I), cat(I, 78, 466, .82))))(ICONS[_s])
 

@@ -736,6 +736,21 @@
    "play": "juegos/cabina/index.html"
   },
   {
+   "id": "lineafit",
+   "slug": "linea-fit",
+   "kw": "juego de correr con cámara",
+   "cat": "camara",
+   "name": "Línea Fit",
+   "note": "Corre con el cuerpo por el metro y la ciudad",
+   "blurb": "Juego de correr con la cámara: tu cuerpo es el mando. Muévete a izquierda y derecha para cambiar de carril, salta y agáchate para esquivar los obstáculos del metro y la ciudad, recoge monedas y copia la silueta de las puertas de poses (estrella, árbol, guerrero…) hasta la meta. Sin cámara, también se puede probar con el teclado.",
+   "tags": [
+    "Cámara",
+    "Correr",
+    "Ejercicio"
+   ],
+   "play": "juegos/linea-fit/index.html"
+  },
+  {
    "id": "baileloco",
    "slug": "baile-loco",
    "kw": "juego de baile con cámara",
