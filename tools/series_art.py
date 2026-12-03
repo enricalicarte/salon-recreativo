@@ -1,4 +1,4 @@
-"""Genera las ilustraciones de LLOGUER para Alica Play (play/img/). Uso: python3 tools/series_art.py
+"""Genera las ilustraciones de las series (LLOGUER, Villabobo, Villabobo del Mar) para Alica Play (play/img/). Uso: python3 tools/series_art.py
 
 - lloguer.jpg (1600x900) y lloguer-v.jpg (vertical): cartel completo.
 - lloguer-bg.jpg, lloguer-mid.png, lloguer-fg.png: las tres capas del collage, para el movimiento en paralaje.
@@ -23,6 +23,15 @@ J = [  # (archivo, ancho, alto, parámetros, png transparente)
     ('villabobo-1.jpg', 640, 360, '&vb=40,380,640,360', False, 'villabobo'),
     ('villabobo-2.jpg', 640, 360, '&vb=480,200,640,360', False, 'villabobo'),
     ('villabobo-3.jpg', 640, 360, '&vb=940,330,640,360', False, 'villabobo'),
+    ('villabobo-4.jpg', 640, 360, '&vb=200,250,640,360', False, 'villabobo'),
+    ('villabobo-5.jpg', 640, 360, '&vb=700,380,640,360', False, 'villabobo'),
+    ('villabobo-del-mar.jpg', 1600, 900, '', False, 'villabobo-del-mar'),
+    ('villabobo-del-mar-v.jpg', 675, 900, '&vert=1&vc=1150', False, 'villabobo-del-mar'),
+    ('villabobo-del-mar-1.jpg', 640, 360, '&vb=0,420,640,360', False, 'villabobo-del-mar'),
+    ('villabobo-del-mar-2.jpg', 640, 360, '&vb=960,200,640,360', False, 'villabobo-del-mar'),
+    ('villabobo-del-mar-3.jpg', 640, 360, '&vb=380,420,640,360', False, 'villabobo-del-mar'),
+    ('villabobo-del-mar-4.jpg', 640, 360, '&vb=100,330,640,360', False, 'villabobo-del-mar'),
+    ('villabobo-del-mar-5.jpg', 640, 360, '&vb=820,420,640,360', False, 'villabobo-del-mar'),
 ]
 with sync_playwright() as p:
     b = p.chromium.launch()

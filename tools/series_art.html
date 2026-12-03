@@ -124,6 +124,38 @@ function villabobo(){
   for(let x=0;x<W;x+=60)s+=`<rect x="${x}" y="${H-170}" width="58" height="68" fill="${(x/60)%2?'#cbb990':'#e2d3ae'}"/>`;
   s+=`<rect width="${W}" height="${H}" filter="url(#grain)" opacity=".18"/>`;
   return s}
+function villabobomar(){
+  // Villabobo del Mar: pueblo costero refinado, casas redondeadas, faro, mar turquesa
+  let s=`<defs>${DEFS}<linearGradient id="msk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1fa3b8"/><stop offset=".55" stop-color="#7fe0e6"/><stop offset="1" stop-color="#ffe7c2"/></linearGradient>
+  <linearGradient id="msea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16b3c4"/><stop offset="1" stop-color="#0a6f9a"/></linearGradient>
+  <linearGradient id="msand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2a8"/><stop offset="1" stop-color="#f3c987"/></linearGradient>
+  <radialGradient id="msun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff7d6"/><stop offset=".6" stop-color="#ffd86b"/><stop offset="1" stop-color="#ffd86b" stop-opacity="0"/></radialGradient></defs>
+  <rect width="${W}" height="${H}" fill="url(#msk)"/><circle cx="1300" cy="210" r="170" fill="url(#msun)"/>`;
+  // nubes suaves
+  [[200,130,1],[640,80,.8],[980,190,1.1]].forEach(([x,y,k])=>{s+=`<g transform="translate(${x} ${y}) scale(${k})" fill="#fff" opacity=".85"><rect x="0" y="10" width="190" height="44" rx="22"/><circle cx="70" cy="14" r="34"/><circle cx="120" cy="20" r="26"/></g>`});
+  // mar
+  s+=`<rect x="0" y="420" width="${W}" height="${H-420}" fill="url(#msea)"/>`;
+  for(let k=0;k<26;k++){const x=R(0,W),y=R(440,620),w=R(40,120);s+=`<rect x="${x}" y="${y}" width="${w}" height="5" rx="2.5" fill="#fff" opacity="${R(.25,.55).toFixed(2)}"/>`}
+  // veleros
+  [[260,470,1],[560,505,.7],[1480,480,.85]].forEach(([x,y,k])=>{s+=`<g transform="translate(${x} ${y}) scale(${k})" filter="url(#sh2)"><path d="M-60 0h120l-22 24h-76z" fill="#ffffff"/><path d="M-60 0h120l-4 6h-112z" fill="#2f7fe0"/><path d="M0-6v-120" stroke="#6b4a2a" stroke-width="5"/><path d="M4-120c40 30 52 70 50 110h-50z" fill="#fff"/><path d="M-4-100c-28 26-36 56-34 90h34z" fill="#ffd23f"/></g>`});
+  // faro
+  s+=`<g filter="url(#sh)"><path d="M1335 640l18-300h64l18 300z" fill="#fff"/>${[0,1,2].map(k=>`<path d="M${1339+k*-0.0} ${600-k*90}l${3} -44h${92-k*0}l3 44z" fill="#e5484d"/>`).join('')}<rect x="1340" y="300" width="88" height="44" rx="10" fill="#2b3a55"/><rect x="1352" y="306" width="64" height="30" rx="8" fill="#ffe27a"/><path d="M1332 300q52-56 104 0z" fill="#e5484d"/><path d="M1436 320l160-60v120z" fill="#fff6c8" opacity=".35"/></g>`;
+  // arena / paseo
+  s+=`<path d="M0 640q400-40 800-10t800-20v${H}h-1600z" fill="url(#msand)"/>`;
+  // casas redondeadas, refinadas
+  const hs=[[60,560,190,'#fff4e6','#e86f4f'],[270,590,170,'#ffd9e2','#2f7fe0'],[460,550,200,'#e6f6ff','#e86f4f'],[690,585,180,'#fff1b8','#1fa3b8'],[900,560,200,'#ffe3d1','#7c5cd6']];
+  hs.forEach(([x,y,w,wall,roof])=>{const h=150;
+    s+=`<g filter="url(#sh)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="26" fill="${wall}"/>`+
+    `<path d="M${x-12} ${y+18}q${w/2+12} -110 ${w+24} 0z" fill="${roof}"/>`+
+    `<rect x="${x+w-70}" y="${y+h-70}" width="38" height="70" rx="6" fill="#2b3a55"/><circle cx="${x+w-41}" cy="${y+h-34}" r="3" fill="#ffd23f"/>`+
+    `<rect x="${x+20}" y="${y+h-72}" width="70" height="44" rx="8" fill="#9fe3ff" stroke="#fff" stroke-width="6"/><path d="M${x+55} ${y+h-72}v44" stroke="#fff" stroke-width="4"/><path d="M${x+14} ${y+h-24}h82" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`+
+    `<rect x="${x+w/2-17}" y="${y+18}" width="34" height="38" rx="17" fill="#9fe3ff" stroke="#fff" stroke-width="5"/>`+`<path d="M${x+14} ${y+68}h${w-28}" stroke="${roof}" stroke-width="8" stroke-linecap="round" stroke-dasharray="14 10"/></g>`});
+  // palmeras
+  [[640,560],[1160,580]].forEach(([x,y])=>{s+=`<g filter="url(#sh2)"><path d="M${x} ${y+120}q-10-70 6-140" stroke="#8a5a2b" stroke-width="14" fill="none" stroke-linecap="round"/>${[-70,-30,10,50,90].map(a=>`<path d="M${x+6} ${y-20}q${Math.cos(a*Math.PI/180)*60} ${-40+Math.sin(a*Math.PI/180)*20} ${Math.cos(a*Math.PI/180)*110} ${Math.sin(a*Math.PI/180)*60+10}" stroke="#2fa36b" stroke-width="16" fill="none" stroke-linecap="round"/>`).join('')}</g>`});
+  // sombrillas en la arena
+  [[180,790,'#e5484d'],[520,810,'#2f7fe0'],[880,790,'#ffd23f'],[1250,805,'#e5484d']].forEach(([x,y,c])=>{s+=`<g filter="url(#sh2)"><path d="M${x} ${y}v-80" stroke="#fff" stroke-width="6"/><path d="M${x-70} ${y-74}q70-70 140 0z" fill="${c}"/><path d="M${x-70} ${y-74}q35-60 70-70q-12 40 0 70z" fill="#fff" opacity=".9"/></g>`});
+  s+=`<rect width="${W}" height="${H}" filter="url(#grain)" opacity=".14"/>`;
+  return s}
 function pronto(){
   let s=`<defs>${DEFS}<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a3d"/><stop offset=".55" stop-color="#ff4fa3"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#bg)"/>`;
   s+=`<g transform="translate(1160 430)" opacity=".9">${[...Array(18)].map((_,k)=>`<path d="M0 0L${Math.cos(k*.349)*1100} ${Math.sin(k*.349)*1100}L${Math.cos(k*.349+.17)*1100} ${Math.sin(k*.349+.17)*1100}z" fill="#fff" opacity=".07"/>`).join('')}<circle r="210" fill="#ffd23f"/><circle r="160" fill="#ffe27a"/></g>`;
@@ -133,5 +165,5 @@ function pronto(){
   s+=`<rect width="${W}" height="${H}" filter="url(#grain)" opacity=".2"/>`;
   return s}
 
-document.getElementById('o').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${Q.get('vb')?Q.get('vb').split(',').join(' '):(Q.get('vert')?((+Q.get('vc')||1180)-337)+' 0 675 900':'0 0 '+W+' '+H)}" preserveAspectRatio="xMidYMid slice">${({lloguer,tico,pronto,villabobo})[MODE]()}</svg>`;
+document.getElementById('o').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${Q.get('vb')?Q.get('vb').split(',').join(' '):(Q.get('vert')?((+Q.get('vc')||1180)-337)+' 0 675 900':'0 0 '+W+' '+H)}" preserveAspectRatio="xMidYMid slice">${({lloguer,tico,pronto,villabobo,"villabobo-del-mar":villabobomar})[MODE]()}</svg>`;
 </script></body></html>

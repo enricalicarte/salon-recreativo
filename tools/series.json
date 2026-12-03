@@ -30,6 +30,32 @@
       "extras": []
     },
     {
+      "slug": "villabobo-del-mar",
+      "titulo": "VILLABOBO DEL MAR",
+      "logo": "villabobo-del-mar",
+      "estado": "emision",
+      "peques": false,
+      "edad": "7+",
+      "anio": 2026,
+      "generos": [
+        "Humor absurdo",
+        "Animación 3D",
+        "Shorts"
+      ],
+      "idiomas": "Castellano",
+      "gancho": "Se creen mejores que los de Villabobo. Son igual de bobos.",
+      "sinopsis": "Al lado de Villabobo, junto al mar, hay un pueblo que se cree más elegante, más moderno y mejor dibujado que su vecino. Sus vecinos son más refinados… pero igual de bobos. Episodios cortos que se entienden solos: puedes verlos en el orden que quieras.",
+      "creador": "Enric Alicarte",
+      "estilo": "Animación 3D · formato vertical",
+      "color": "#16a3b8",
+      "vertical": true,
+      "playlist": "PLWj_gZkahk-k",
+      "canal": "https://www.youtube.com/@villabobo",
+      "nota_ep": "Nuevos episodios cada día",
+      "temporadas": [],
+      "extras": []
+    },
+    {
       "slug": "lloguer",
       "titulo": "LLOGUER",
       "logo": "lloguer",
@@ -207,6 +233,7 @@
     }
   ],
   "destacadas": [
+    "villabobo-del-mar",
     "villabobo",
     "lloguer"
   ]

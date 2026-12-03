@@ -47,6 +47,8 @@ PLAY_CSS = r"""
 .cd.vt .lb{left:8px;right:8px;bottom:8px}.cd.vt .et{font-size:.8rem;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.cd.vt .et small{display:none}.cd.vt::after{background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,0) 45%)}.ep .th.vt{aspect-ratio:9/16;width:84px;justify-self:center}
 .eps:has(.ec.vt){grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 .tl.villabobo{font:900 clamp(3rem,8vw,7rem)/.92 var(--hd);letter-spacing:-.03em;color:#ffd23f;text-shadow:0 5px 0 #1f5fbf,0 10px 0 #123c80,0 16px 30px rgba(0,0,0,.45)}
+.tl.villabobo-del-mar{font:900 clamp(2.6rem,6.6vw,5.8rem)/.92 var(--hd);letter-spacing:-.03em;color:#ffd23f;text-shadow:0 5px 0 #0e8a9c,0 10px 0 #0a5f78,0 16px 30px rgba(0,0,0,.45)}.tl.villabobo-del-mar span{display:block;font:800 .34em/1 var(--tx);letter-spacing:.32em;text-transform:uppercase;color:#fff;text-shadow:0 2px 0 #0a5f78,0 4px 14px rgba(0,0,0,.5);margin-top:.35em}
+.tl.sm.villabobo-del-mar{font-size:1.05rem;text-shadow:0 2px 0 #0e8a9c,0 4px 0 #0a5f78}.tl.mid.villabobo-del-mar{font-size:clamp(2rem,5.2vw,3.2rem)}
 .tl.sm.villabobo{font-size:1.25rem;text-shadow:0 2px 0 #1f5fbf,0 4px 0 #123c80}.tl.mid.villabobo{font-size:clamp(2.2rem,6vw,3.6rem)}
 .bb.fade .tx,.bb.fade .art{animation:bbf .8s ease}@keyframes bbf{from{opacity:0}to{opacity:1}}
 .bbd{position:absolute;z-index:4;left:4vw;bottom:max(84px,12vh);display:flex;gap:8px}
@@ -106,8 +108,8 @@ PLAY_CSS = r"""
 @media (max-width:800px){
  .bb .lay{object-position:73% 45%}
  .bb .art{overflow:hidden}
- .cd .tl.sm.villabobo{font-size:.95rem}.cd .tl.sm.lloguer{font-size:.66rem}.cd .tl.sm.lloguer span{margin:0}
- .cd.vt{flex-basis:30vw}.eps:has(.ec.vt){grid-template-columns:repeat(2,1fr)}.tl.villabobo{font-size:2.6rem}.bbd{left:0;right:0;justify-content:center;bottom:-22px}
+ .cd .tl.sm.villabobo{font-size:.95rem}.cd .tl.sm.villabobo-del-mar{font-size:.8rem}.cd .tl.sm.lloguer{font-size:.66rem}.cd .tl.sm.lloguer span{margin:0}
+ .cd.vt{flex-basis:30vw}.eps:has(.ec.vt){grid-template-columns:repeat(2,1fr)}.tl.villabobo{font-size:2.6rem}.tl.villabobo-del-mar{font-size:2.2rem}.bbd{left:0;right:0;justify-content:center;bottom:-22px}
  .bb .agb{display:none}.bb .tl{margin-bottom:12px}.shw .hdr small{display:none}.mnav{overflow-x:auto;scrollbar-width:none}.mnav::-webkit-scrollbar{display:none}.bb .q{display:none}.bb .chip{margin-top:10px}
  .eps{grid-template-columns:1fr;gap:26px}
  .abt{grid-template-columns:1fr;padding:50px 0;gap:40px}
@@ -313,6 +315,7 @@ const eps=s=>{const o=[];(s.temporadas||[]).forEach(t=>t.episodios.forEach(e=>o.
 const ekey=e=>e.s+'-'+e.t+'-'+e.n;
 const ready=e=>e&&!!e.yt&&e.estado!=='pronto';
 const logo=(s,c)=>{if(s.logo==='lloguer')return '<h2 class="tl lloguer '+(c||'')+'">'+[...s.titulo].map(ch=>'<span>'+esc(ch)+'</span>').join('')+'</h2>';
+  if(s.logo==='villabobo-del-mar')return '<h2 class="tl villabobo-del-mar '+(c||'')+'">VILLABOBO<span>del Mar</span></h2>';
   if(s.logo==='pronto')return '<h2 class="tl pronto '+(c||'')+'">'+esc(s.titulo)+'</h2>';return '<h2 class="tl '+esc(s.logo)+' '+(c||'')+'">'+esc(s.titulo)+'</h2>'};
 const ntemp=s=>(s.temporadas||[]).length;
 const metaH=(s,full)=>{const n=eps(s).filter(ready).length,m=[];
@@ -686,7 +689,7 @@ def home_page():
 <section class="sec io"><p class="lbl"><span class="dot"></span>Dos puertas</p><h2 class="t">Elige por dónde entrar</h2><p class="st">El Salón Recreativo para jugar. Alica Play para ver nuestras series.</p>
 <div class="doors">
 <a class="door sal" href="salon/"><div class="bg" id="vbg">{vhtml}</div><span class="now">Nuevos juegos</span><div class="in"><span class="k"><span class="dot"></span>Juegos</span><h2>Salón<br>Recreativo</h2><p>Minijuegos gratis y sin anuncios: carreras, fútbol, ritmo, juegos con cámara y mucho más. En el móvil y en el ordenador.</p><span class="go">Entrar al Salón <i>→</i></span></div></a>
-<a class="door ply" href="play/"><div class="bg">{lay}</div><span class="now">Nueva serie: {e(SERIES[0]['titulo'])}</span><div class="in"><span class="k"><span class="dot"></span>Series</span><h2>Alica<br><b>Play</b></h2><p>Series de animación originales, creadas en el estudio. Ya puedes ver {e(' y '.join(x['titulo'] for x in SERIES))}.</p><span class="go">Ver series <i>→</i></span></div></a>
+<a class="door ply" href="play/"><div class="bg">{lay}</div><span class="now">Nueva serie: {e(SERIES[0]['titulo'])}</span><div class="in"><span class="k"><span class="dot"></span>Series</span><h2>Alica<br><b>Play</b></h2><p>Series de animación originales, creadas en el estudio. Ya puedes ver {e((', '.join(x['titulo'] for x in SERIES[:-1]) + ' y ' + SERIES[-1]['titulo']) if len(SERIES) > 1 else SERIES[0]['titulo'])}.</p><span class="go">Ver series <i>→</i></span></div></a>
 </div></section>
 <section class="sec io"><div class="prem"><div class="bg"><img src="play/img/{s0['slug']}.jpg" alt="" loading="lazy"></div><div class="in"><p class="lbl"><span class="dot"></span>Estreno en Alica Play</p><h2 class="tl" aria-label="{e(s0['titulo'])}">{tl}</h2><blockquote>«{e(s0['gancho'])}»</blockquote><p>{e(s0['sinopsis'])}</p><div class="mt"><b>Nuevo</b><span>{s0['anio']}</span><span class="age">{e(s0['edad'])}</span>{f"<span>Piloto · {e(ep1['dur'])}</span>" if ep1 and ep1.get('dur') else ''}<span>{e(s0['idiomas'])}</span></div><a class="btn w" href="play/{s0['slug']}/">{ICO['play']} Ver {e(s0['titulo'])}</a></div></div></section>
 <section class="sec io"><p class="lbl"><span class="dot"></span>Salón Recreativo</p><h2 class="t">Recién llegados al Salón</h2><p class="st">Los últimos juegos que hemos estrenado o mejorado.</p><div class="bento">{bento}</div><div class="more"><a href="salon/">Ver todos los juegos →</a></div></section>
