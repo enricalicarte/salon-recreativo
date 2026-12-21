@@ -56,6 +56,84 @@
       "extras": []
     },
     {
+      "slug": "superbobo",
+      "titulo": "SUPERBOBO",
+      "logo": "superbobo",
+      "estado": "emision",
+      "peques": false,
+      "edad": "7+",
+      "anio": 2026,
+      "generos": [
+        "Superhéroes",
+        "Humor",
+        "Animación 3D"
+      ],
+      "idiomas": "Castellano",
+      "gancho": "El superhéroe de bloques que protege Villabobo City… de lo que nadie más se atreve.",
+      "sinopsis": "Súper Bobo es el superhéroe de bloques de Villabobo City: le planta cara a los lunes, al vecino de arriba, a la suegra y a quedarse sin café. Y cuando la ciudad se le queda pequeña, salta de planeta en planeta. Historias cortas con injusticia, giro final y mucha capa roja.",
+      "creador": "Enric Alicarte",
+      "estilo": "Animación 3D de bloques · formato vertical",
+      "color": "#e0242a",
+      "vertical": true,
+      "playlist": "UUhUo5YW7C2bC1wz5Ozl0xAw",
+      "canal": "https://www.youtube.com/@SuperboboOficial",
+      "nota_ep": "Nuevo episodio cada día",
+      "temporadas": [],
+      "extras": []
+    },
+    {
+      "slug": "zona14",
+      "titulo": "ZONA 14",
+      "logo": "zona14",
+      "estado": "emision",
+      "peques": false,
+      "edad": "TP",
+      "anio": 2026,
+      "generos": [
+        "Fútbol formativo",
+        "Táctica",
+        "Animación 3D"
+      ],
+      "idiomas": "Castellano",
+      "gancho": "El fútbol que no se ve desde la grada, explicado en 3D.",
+      "sinopsis": "Fútbol formativo en vídeos cortos animados en 3D: qué hace cada posición, ejercicios de entrenamiento, decisiones de partido y cómo juegan los grandes equipos. Para jugadores, entrenadores y familias del fútbol base.",
+      "creador": "Enric Alicarte",
+      "estilo": "Animación 3D · formato vertical",
+      "color": "#2f8f45",
+      "vertical": true,
+      "playlist": "UUU6wJLuoh47qdsI_1NF85Fw",
+      "canal": "https://www.youtube.com/@FutbolZona14",
+      "nota_ep": "Nuevo vídeo cada día",
+      "temporadas": [],
+      "extras": []
+    },
+    {
+      "slug": "skyline",
+      "titulo": "SKYLINE ARCHITECTURE",
+      "logo": "skyline",
+      "estado": "emision",
+      "peques": false,
+      "edad": "TP",
+      "anio": 2026,
+      "generos": [
+        "Arquitectura",
+        "Divulgación",
+        "Animación 3D"
+      ],
+      "idiomas": "Inglés",
+      "gancho": "Los edificios más famosos del mundo, pieza a pieza, en 3D.",
+      "sinopsis": "Modelos 3D de edificios famosos para entender cómo se diseñaron y se construyeron: la Sagrada Família, el Burj Khalifa, la Torre Eiffel, la Torre de Pisa… Datos, cronologías y comparaciones de tamaño, contrastados con fuentes oficiales.",
+      "creador": "Enric Alicarte",
+      "estilo": "Animación 3D · formato vertical",
+      "color": "#2f7fe0",
+      "vertical": true,
+      "playlist": "UUkjcnoi5TaGEfg1va3VngcQ",
+      "canal": "https://www.youtube.com/@SkylineArchitecture_3D",
+      "nota_ep": "Nuevos edificios cada semana",
+      "temporadas": [],
+      "extras": []
+    },
+    {
       "slug": "lloguer",
       "titulo": "LLOGUER",
       "logo": "lloguer",
@@ -233,6 +311,9 @@
     }
   ],
   "destacadas": [
+    "superbobo",
+    "zona14",
+    "skyline",
     "villabobo-del-mar",
     "villabobo",
     "lloguer"

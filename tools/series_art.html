@@ -156,6 +156,86 @@ function villabobomar(){
   [[180,790,'#e5484d'],[520,810,'#2f7fe0'],[880,790,'#ffd23f'],[1250,805,'#e5484d']].forEach(([x,y,c])=>{s+=`<g filter="url(#sh2)"><path d="M${x} ${y}v-80" stroke="#fff" stroke-width="6"/><path d="M${x-70} ${y-74}q70-70 140 0z" fill="${c}"/><path d="M${x-70} ${y-74}q35-60 70-70q-12 40 0 70z" fill="#fff" opacity=".9"/></g>`});
   s+=`<rect width="${W}" height="${H}" filter="url(#grain)" opacity=".14"/>`;
   return s}
+function superbobo(){
+  // Superbobo: superhéroe de bloques volando sobre Villabobo City, cielo de planetas
+  let s=`<defs>${DEFS}<linearGradient id="sbk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1446"/><stop offset=".55" stop-color="#4a2a8a"/><stop offset="1" stop-color="#ff8a5c"/></linearGradient>
+  <radialGradient id="spl" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#e0573a"/></radialGradient>
+  <radialGradient id="spl2" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#9ff0ff"/><stop offset="1" stop-color="#2f7fe0"/></radialGradient></defs>
+  <rect width="${W}" height="${H}" fill="url(#sbk)"/>`;
+  for(let i=0;i<120;i++)s+=`<rect x="${R(0,W)}" y="${R(0,520)}" width="${R(2,5)}" height="${R(2,5)}" fill="#fff" opacity="${R(.3,.9).toFixed(2)}"/>`;
+  s+=`<circle cx="1360" cy="170" r="110" fill="url(#spl)"/><ellipse cx="1360" cy="170" rx="190" ry="34" fill="none" stroke="#ffd9a0" stroke-width="10" opacity=".7" transform="rotate(-14 1360 170)"/><circle cx="250" cy="140" r="52" fill="url(#spl2)"/>`;
+  // ciudad de bloques
+  const cols=['#2b2f6b','#3a3f86','#24285c','#46337a'];
+  for(let i=0;i<22;i++){const w=R(60,110),h=R(140,360),x=i*76-20,y=H-h,c=cols[i%4];
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+    for(let yy=y+18;yy<H-20;yy+=30)for(let xx=x+12;xx<x+w-16;xx+=24)if(rnd()<.55)s+=`<rect x="${xx}" y="${yy}" width="12" height="14" fill="#ffd86b" opacity="${R(.5,1).toFixed(2)}"/>`;}
+  // héroe de bloques volando (inclinado)
+  s+=`<g transform="translate(560 250) rotate(-18)" filter="url(#sh)">
+   <path d="M60 120 L-170 60 L-200 200 L40 250 Z" fill="#e0242a"/><path d="M60 120 L-170 60 L-150 90 L50 150Z" fill="#b8161c"/>
+   <rect x="40" y="110" width="170" height="150" rx="10" fill="#2f6fe0"/>
+   <rect x="78" y="140" width="94" height="78" rx="10" fill="#ffd23f"/><text x="125" y="196" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="46" fill="#e0242a">SB</text>
+   <rect x="210" y="130" width="150" height="56" rx="10" fill="#2f6fe0"/><rect x="350" y="122" width="60" height="70" rx="12" fill="#f2c39a"/>
+   <rect x="40" y="250" width="70" height="110" rx="8" fill="#2f6fe0"/><rect x="140" y="250" width="70" height="110" rx="8" fill="#2f6fe0"/>
+   <rect x="34" y="340" width="82" height="50" rx="10" fill="#e0242a"/><rect x="134" y="340" width="82" height="50" rx="10" fill="#e0242a"/>
+   <rect x="35" y="-40" width="180" height="160" rx="14" fill="#f2c39a"/>
+   <path d="M25 -20 l20 -60 l25 45 l25 -70 l25 60 l25 -65 l25 62 l25 -55 l20 65 l20 -30 v40 h-210z" fill="#1d2f7a"/>
+   <rect x="35" y="10" width="180" height="40" rx="10" fill="#e0242a"/>
+   <rect x="62" y="16" width="44" height="30" rx="9" fill="#fff"/><rect x="142" y="16" width="44" height="30" rx="9" fill="#fff"/>
+   <rect x="78" y="20" width="22" height="24" rx="6" fill="#2f7fe0"/><rect x="158" y="20" width="22" height="24" rx="6" fill="#2f7fe0"/>
+   <path d="M90 80 q35 26 70 0" stroke="#7a3b22" stroke-width="9" fill="none" stroke-linecap="round"/>
+   <path d="M-240 170h-140M-250 220h-200M-230 270h-120" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".55"/></g>`;
+  s+=`<rect width="${W}" height="${H}" filter="url(#grain)" opacity=".1"/>`;
+  return s}
+function zona14(){
+  // Zona 14: campo de barrio al atardecer en perspectiva, jugadores y flechas tácticas, escudo dorado
+  let s=`<defs>${DEFS}<linearGradient id="zsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3d6e"/><stop offset=".7" stop-color="#f2a25c"/><stop offset="1" stop-color="#ffd08a"/></linearGradient>
+  <linearGradient id="zgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8f45"/><stop offset="1" stop-color="#1c6a30"/></linearGradient>
+  <linearGradient id="zgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a0"/><stop offset=".5" stop-color="#e0b03a"/><stop offset="1" stop-color="#a6741c"/></linearGradient>
+  <marker id="zar" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffd23f"/></marker></defs>
+  <rect width="${W}" height="${H}" fill="url(#zsk)"/><circle cx="1180" cy="300" r="70" fill="#fff2c4" opacity=".9"/>`;
+  // edificios de barrio
+  for(let i=0;i<16;i++){const w=R(80,140),h=R(60,170);s+=`<rect x="${i*104-10}" y="${330-h}" width="${w}" height="${h+20}" fill="#3b3550" opacity=".85"/>`}
+  // focos
+  [[120,90],[1480,90]].forEach(([x,y])=>s+=`<rect x="${x-6}" y="${y}" width="12" height="260" fill="#2a2a38"/><rect x="${x-40}" y="${y-30}" width="80" height="36" rx="6" fill="#2a2a38"/><rect x="${x-34}" y="${y-24}" width="68" height="20" rx="4" fill="#fff6d0"/>`);
+  // campo en perspectiva
+  const top=340,L0=360,R0=1240;
+  for(let k=0;k<10;k++){const y0=top+Math.pow(k/10,1.6)*560,y1=top+Math.pow((k+1)/10,1.6)*560;
+    const lx=(y)=>L0-(y-top)/560*L0,rx=(y)=>R0+(y-top)/560*(W-R0);
+    s+=`<path d="M${lx(y0)} ${y0}L${rx(y0)} ${y0}L${rx(y1)} ${y1}L${lx(y1)} ${y1}Z" fill="${k%2?'#2c8a42':'#34994b'}"/>`}
+  s+=`<g stroke="#eafbe9" stroke-width="5" fill="none" opacity=".85"><path d="M${L0} ${top}L${R0} ${top}L${W} ${H}M${L0} ${top}L0 ${H}"/><path d="M${(L0+R0)/2} ${top}L${W/2} ${H}"/><ellipse cx="800" cy="610" rx="230" ry="60"/><path d="M640 ${top}L610 400L990 400L960 ${top}"/></g>`;
+  // portería
+  s+=`<g stroke="#fff" stroke-width="7" fill="none"><path d="M690 ${top}V268H910V${top}"/></g><path d="M690 268H910V${top}H690Z" fill="#fff" opacity=".12"/>`;
+  // jugadores (siluetas) y flechas
+  const pl=[[520,700,'#2f6fe0'],[760,560,'#2f6fe0'],[1020,690,'#2f6fe0'],[880,470,'#e0242a'],[640,470,'#e0242a'],[1160,560,'#e0242a']];
+  pl.forEach(([x,y,c])=>{const k=.6+(y-400)/600;s+=`<g transform="translate(${x} ${y}) scale(${k})" filter="url(#sh2)"><ellipse cx="0" cy="62" rx="26" ry="8" fill="#000" opacity=".25"/><rect x="-16" y="-10" width="32" height="44" rx="10" fill="${c}"/><rect x="-14" y="30" width="11" height="32" rx="5" fill="#222"/><rect x="3" y="30" width="11" height="32" rx="5" fill="#222"/><circle cx="0" cy="-26" r="15" fill="#e8b48a"/></g>`});
+  s+=`<circle cx="790" cy="610" r="12" fill="#fff" stroke="#222" stroke-width="3"/>`;
+  s+=`<g stroke="#ffd23f" stroke-width="8" fill="none" stroke-dasharray="20 12" marker-end="url(#zar)"><path d="M540 670Q620 560 740 570"/><path d="M780 545Q860 470 990 470"/><path d="M1030 660Q1100 600 1110 520"/></g>`;
+  // escudo
+  s+=`<g transform="translate(150 470)" filter="url(#sh)"><path d="M0 0H170V120Q170 200 85 240Q0 200 0 120Z" fill="url(#zgold)" stroke="#5a3d0c" stroke-width="6"/><text x="85" y="150" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="78" fill="#1c3a1f">14</text><g fill="#fff6c8">${[0,1,2].map(k=>`<path transform="translate(${45+k*40} 40) scale(.9)" d="M0-14L4-4L15-4L6 3L9 14L0 7L-9 14L-6 3L-15-4L-4-4Z"/>`).join('')}</g></g>`;
+  s+=`<rect width="${W}" height="${H}" filter="url(#grain)" opacity=".1"/>`;
+  return s}
+function skyline(){
+  // Skyline Architecture 3D: siluetas de monumentos al atardecer con rejilla de plano
+  let s=`<defs>${DEFS}<linearGradient id="kk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a3a"/><stop offset=".55" stop-color="#1f4f8a"/><stop offset=".85" stop-color="#f08a5d"/><stop offset="1" stop-color="#ffc58a"/></linearGradient>
+  <linearGradient id="kb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf4ff"/><stop offset="1" stop-color="#9fb8d8"/></linearGradient></defs>
+  <rect width="${W}" height="${H}" fill="url(#kk)"/>`;
+  s+=`<g stroke="#7fd0ff" stroke-width="1" opacity=".18">${Array.from({length:33},(_,i)=>`<path d="M${i*50} 0V${H}"/>`).join('')}${Array.from({length:19},(_,i)=>`<path d="M0 ${i*50}H${W}"/>`).join('')}</g>`;
+  const G=H-90, F='url(#kb)';
+  let b='';
+  // Sagrada Família (agujas)
+  [[150,380],[195,470],[240,520],[285,470],[330,380],[240,610]].forEach(([x,h],i)=>{b+=`<path d="M${x-22} ${G}V${G-h+70}Q${x} ${G-h-40} ${x+22} ${G-h+70}V${G}Z" fill="${F}"/>`;for(let yy=G-h+100;yy<G-20;yy+=26)b+=`<rect x="${x-10}" y="${yy}" width="20" height="8" rx="4" fill="#5d7aa6" opacity=".6"/>`});
+  b+=`<rect x="110" y="${G-170}" width="260" height="170" fill="${F}"/>`;
+  // Torre Eiffel
+  b+=`<g transform="translate(560 ${G})"><path d="M-130 0Q-40 -180 -14 -440H14Q40 -180 130 0H80Q30 -120 0 -130Q-30 -120 -80 0Z" fill="${F}"/><rect x="-70" y="-160" width="140" height="16" fill="${F}"/><rect x="-36" y="-300" width="72" height="12" fill="${F}"/><path d="M-5 -440h10v-60h-10z" fill="${F}"/><path d="M-100 -20L100 -150M100 -20L-100 -150M-40 -170L40 -290M40 -170L-40 -290" stroke="#5d7aa6" stroke-width="3" opacity=".6"/></g>`;
+  // Torre de Pisa (inclinada)
+  b+=`<g transform="translate(860 ${G}) rotate(5)"><rect x="-50" y="-330" width="100" height="330" rx="6" fill="${F}"/>${Array.from({length:7},(_,i)=>`<rect x="-56" y="${-330+i*46}" width="112" height="8" fill="#9fb8d8"/>${[-30,-10,10,30].map(x=>`<rect x="${x-5}" y="${-318+i*46}" width="10" height="28" rx="5" fill="#5d7aa6" opacity=".7"/>`).join('')}`).join('')}<rect x="-36" y="-370" width="72" height="40" rx="6" fill="${F}"/></g>`;
+  // Burj Khalifa
+  b+=`<g transform="translate(1130 ${G})"><path d="M-90 0V-120H-60V-260H-36V-420H-18V-560H-6V-700H6V-560H18V-420H36V-260H60V-120H90V0Z" fill="${F}"/><path d="M0 -700V-790" stroke="#eaf4ff" stroke-width="6"/></g>`;
+  // Estatua de la Libertad
+  b+=`<g transform="translate(1380 ${G})"><path d="M-80 0V-90H80V0Z" fill="${F}"/><path d="M-50 -90V-150H50V-90Z" fill="${F}"/><path d="M-26 -150Q-34 -260 -14 -320H14Q34 -260 26 -150Z" fill="${F}"/><circle cx="0" cy="-336" r="18" fill="${F}"/><path d="M14 -300L40 -420" stroke="#eaf4ff" stroke-width="12" stroke-linecap="round"/><path d="M30 -430h24l-6 -18h-12z" fill="#ffd27a"/><path d="M-18 -350l-10 -16M0 -356v-20M18 -350l10 -16" stroke="#eaf4ff" stroke-width="5"/></g>`;
+  s+=`<g filter="url(#sh)">${b}</g><rect x="0" y="${G}" width="${W}" height="90" fill="#0e1f3d"/><rect x="0" y="${G}" width="${W}" height="4" fill="#7fd0ff" opacity=".6"/>`;
+  s+=`<rect width="${W}" height="${H}" filter="url(#grain)" opacity=".08"/>`;
+  return s}
 function pronto(){
   let s=`<defs>${DEFS}<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a3d"/><stop offset=".55" stop-color="#ff4fa3"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#bg)"/>`;
   s+=`<g transform="translate(1160 430)" opacity=".9">${[...Array(18)].map((_,k)=>`<path d="M0 0L${Math.cos(k*.349)*1100} ${Math.sin(k*.349)*1100}L${Math.cos(k*.349+.17)*1100} ${Math.sin(k*.349+.17)*1100}z" fill="#fff" opacity=".07"/>`).join('')}<circle r="210" fill="#ffd23f"/><circle r="160" fill="#ffe27a"/></g>`;
@@ -165,5 +245,5 @@ function pronto(){
   s+=`<rect width="${W}" height="${H}" filter="url(#grain)" opacity=".2"/>`;
   return s}
 
-document.getElementById('o').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${Q.get('vb')?Q.get('vb').split(',').join(' '):(Q.get('vert')?((+Q.get('vc')||1180)-337)+' 0 675 900':'0 0 '+W+' '+H)}" preserveAspectRatio="xMidYMid slice">${({lloguer,tico,pronto,villabobo,"villabobo-del-mar":villabobomar})[MODE]()}</svg>`;
+document.getElementById('o').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${Q.get('vb')?Q.get('vb').split(',').join(' '):(Q.get('vert')?((+Q.get('vc')||1180)-337)+' 0 675 900':'0 0 '+W+' '+H)}" preserveAspectRatio="xMidYMid slice">${({lloguer,tico,pronto,villabobo,"villabobo-del-mar":villabobomar,superbobo,zona14,skyline})[MODE]()}</svg>`;
 </script></body></html>

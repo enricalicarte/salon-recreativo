@@ -49,6 +49,10 @@ PLAY_CSS = r"""
 .tl.villabobo{font:900 clamp(3rem,8vw,7rem)/.92 var(--hd);letter-spacing:-.03em;color:#ffd23f;text-shadow:0 5px 0 #1f5fbf,0 10px 0 #123c80,0 16px 30px rgba(0,0,0,.45)}
 .tl.villabobo-del-mar{font:900 clamp(2.6rem,6.6vw,5.8rem)/.92 var(--hd);letter-spacing:-.03em;color:#ffd23f;text-shadow:0 5px 0 #0e8a9c,0 10px 0 #0a5f78,0 16px 30px rgba(0,0,0,.45)}.tl.villabobo-del-mar span{display:block;font:800 .34em/1 var(--tx);letter-spacing:.32em;text-transform:uppercase;color:#fff;text-shadow:0 2px 0 #0a5f78,0 4px 14px rgba(0,0,0,.5);margin-top:.35em}
 .tl.sm.villabobo-del-mar{font-size:1.05rem;text-shadow:0 2px 0 #0e8a9c,0 4px 0 #0a5f78}.tl.mid.villabobo-del-mar{font-size:clamp(2rem,5.2vw,3.2rem)}
+.tl.superbobo{font:900 clamp(3rem,8vw,7rem)/.92 var(--hd);letter-spacing:-.03em;color:#ff3b3b;text-shadow:0 5px 0 #1d2f7a,0 10px 0 #0f1a4a,0 16px 30px rgba(0,0,0,.45)}
+.tl.zona14{font:900 clamp(3rem,8vw,7rem)/.92 var(--hd);letter-spacing:-.02em;color:#f5c542;text-shadow:0 5px 0 #1c6a30,0 10px 0 #0f3d1b,0 16px 30px rgba(0,0,0,.45)}.tl.zona14 span{display:block;font:800 .3em/1 var(--tx);letter-spacing:.4em;text-transform:uppercase;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6);margin-bottom:.35em}
+.tl.skyline{font:900 clamp(2.6rem,6.6vw,5.8rem)/.92 var(--hd);letter-spacing:.02em;color:#eaf4ff;text-shadow:0 0 24px rgba(127,208,255,.55),0 6px 26px rgba(0,0,0,.5)}.tl.skyline span{display:block;font:700 .3em/1 var(--tx);letter-spacing:.32em;text-transform:uppercase;color:#7fd0ff;margin-top:.4em}
+.tl.sm.superbobo,.tl.sm.zona14{font-size:1.2rem;text-shadow:0 2px 0 #0f1a4a}.tl.sm.zona14{text-shadow:0 2px 0 #0f3d1b}.tl.sm.skyline{font-size:1rem}
 .tl.sm.villabobo{font-size:1.25rem;text-shadow:0 2px 0 #1f5fbf,0 4px 0 #123c80}.tl.mid.villabobo{font-size:clamp(2.2rem,6vw,3.6rem)}
 .bb.fade .tx,.bb.fade .art{animation:bbf .8s ease}@keyframes bbf{from{opacity:0}to{opacity:1}}
 .bbd{position:absolute;z-index:4;left:4vw;bottom:max(84px,12vh);display:flex;gap:8px}
@@ -108,8 +112,8 @@ PLAY_CSS = r"""
 @media (max-width:800px){
  .bb .lay{object-position:73% 45%}
  .bb .art{overflow:hidden}
- .cd .tl.sm.villabobo{font-size:.95rem}.cd .tl.sm.villabobo-del-mar{font-size:.8rem}.cd .tl.sm.lloguer{font-size:.66rem}.cd .tl.sm.lloguer span{margin:0}
- .cd.vt{flex-basis:30vw}.eps:has(.ec.vt){grid-template-columns:repeat(2,1fr)}.tl.villabobo{font-size:2.6rem}.tl.villabobo-del-mar{font-size:2.2rem}.bbd{left:0;right:0;justify-content:center;bottom:-22px}
+ .cd .tl.sm.villabobo{font-size:.95rem}.cd .tl.sm.villabobo-del-mar{font-size:.8rem}.cd .tl.sm.superbobo,.cd .tl.sm.zona14{font-size:.95rem}.cd .tl.sm.skyline{font-size:.75rem}.cd .tl.sm.lloguer{font-size:.66rem}.cd .tl.sm.lloguer span{margin:0}
+ .cd.vt{flex-basis:30vw}.eps:has(.ec.vt){grid-template-columns:repeat(2,1fr)}.tl.villabobo{font-size:2.6rem}.tl.villabobo-del-mar{font-size:2.2rem}.tl.superbobo,.tl.zona14{font-size:2.6rem}.tl.skyline{font-size:2rem}.bbd{left:0;right:0;justify-content:center;bottom:-22px}
  .bb .agb{display:none}.bb .tl{margin-bottom:12px}.shw .hdr small{display:none}.mnav{overflow-x:auto;scrollbar-width:none}.mnav::-webkit-scrollbar{display:none}.bb .q{display:none}.bb .chip{margin-top:10px}
  .eps{grid-template-columns:1fr;gap:26px}
  .abt{grid-template-columns:1fr;padding:50px 0;gap:40px}
@@ -316,6 +320,8 @@ const ekey=e=>e.s+'-'+e.t+'-'+e.n;
 const ready=e=>e&&!!e.yt&&e.estado!=='pronto';
 const logo=(s,c)=>{if(s.logo==='lloguer')return '<h2 class="tl lloguer '+(c||'')+'">'+[...s.titulo].map(ch=>'<span>'+esc(ch)+'</span>').join('')+'</h2>';
   if(s.logo==='villabobo-del-mar')return '<h2 class="tl villabobo-del-mar '+(c||'')+'">VILLABOBO<span>del Mar</span></h2>';
+  if(s.logo==='zona14')return '<h2 class="tl zona14 '+(c||'')+'"><span>Fútbol</span>ZONA 14</h2>';
+  if(s.logo==='skyline')return '<h2 class="tl skyline '+(c||'')+'">SKYLINE<span>Architecture 3D</span></h2>';
   if(s.logo==='pronto')return '<h2 class="tl pronto '+(c||'')+'">'+esc(s.titulo)+'</h2>';return '<h2 class="tl '+esc(s.logo)+' '+(c||'')+'">'+esc(s.titulo)+'</h2>'};
 const ntemp=s=>(s.temporadas||[]).length;
 const metaH=(s,full)=>{const n=eps(s).filter(ready).length,m=[];
