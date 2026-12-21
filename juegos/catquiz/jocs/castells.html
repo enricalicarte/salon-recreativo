@@ -429,7 +429,7 @@ function dibuixaCastell(c){
   else if (c.w === 2) { for (let i = 0; i < c.n - 2; i++) pisos.push([2, 1, '']); pisos.push([1, .78, 'acx'], [1, .72, 'enx']); }
   else { for (let i = 0; i < c.n - 3; i++) pisos.push([c.w, 1, '']); pisos.push([2, .8, 'dos'], [1, .76, 'acx'], [1, .72, 'enx']); }
   const FW = 16, FH = 30, PAS = 27;         // amplada i alçada d'una persona i distància entre pisos
-  const maxW = Math.max(c.w, 1), ample = Math.max(100, maxW * FW + 78);
+  const maxW = Math.max(c.w, 1), ample = Math.max(100, maxW * FW + (c.f ? 108 : 78));
   const baseY = 34 + pisos.length * PAS + 10, H = baseY + 50, cx = ample / 2;
   let fons = '', mig = '', davant = '';
   // persona (de cara): cap, camisa, faixa i pantalons; braços a les espatlles dels del costat
