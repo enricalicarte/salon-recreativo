@@ -49,6 +49,12 @@ body.msolo #solo{display:block}body.msolo #rank{display:none}
 #msg.g{background-image:linear-gradient(180deg,#eafff2,#4ade80 50%,#14b86a)}
 #msg.r{background-image:linear-gradient(180deg,#ffe0ea,#ff6b8b 50%,#e2245c)}
 #msg.on{animation:msg 1.5s cubic-bezier(.2,1.4,.4,1) forwards}
+#bigb{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);text-align:center;opacity:0;pointer-events:none;white-space:nowrap}
+#bigb b{display:block;font-size:clamp(20px,5.2vw,40px);font-weight:700;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink)}
+#bigb em{display:inline-block;margin-top:8px;font-style:normal;font-weight:700;font-size:clamp(22px,6vw,46px);color:#ffd23f;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink)}
+#bigb.on{animation:bigb 2.6s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes bigb{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}22%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}
+.wb .crown{position:absolute;left:8px;top:6px;font-size:18px}
 @keyframes msg{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(2deg)}26%{transform:translate(-50%,-50%) scale(1) rotate(0)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-75%) scale(.95)}}
 #pops{position:absolute;left:0;top:0;width:0;height:0}
 #pops span{position:absolute;left:0;top:0;font-weight:700;white-space:nowrap;animation:pp 1s cubic-bezier(.2,1.3,.4,1) forwards;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;text-shadow:0 3px 0 var(--ink)}
@@ -151,6 +157,7 @@ body.msolo #solo{display:block}body.msolo #rank{display:none}
   <button class="rb glass" id="muteB" aria-label="Sonido">🔊</button>
   <button class="rb glass" id="pauseB" aria-label="Pausa"><i></i><i></i></button>
   <div id="msg"></div>
+  <div id="bigb"><b id="bigbT"></b><em id="bigbP"></em></div>
   <div id="pops"></div>
   <div id="joy"><u></u></div>
   <div id="hint" class="glass" data-t="hint">Arrastra para moverte</div>
@@ -221,16 +228,16 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 /* ===================== TEXTOS (ES / EN) ===================== */
 const TXT={
  es:{logo:'<span class="w">Zampa</span><span class="w w2">Mundo</span><i class="hole"></i>',tag:'¡Trágatelo todo y crece!',play:'Jugar',solo:'Modo Solo',soloT:'Modo Solo',soloP:'Elige un mundo y trágatelo al 100% antes de que acabe el tiempo.',back:'Volver',
-  howT:'Cómo se juega',h1:'Arrastra el dedo (o mueve el ratón) para llevar el agujero.',h2:'Trágate todo lo que quepa: cuanto más comes, más grande eres.',h3:'Crece hasta tragarte lo más grande de cada mundo: ¡la noria, la pirámide, el cohete…!',pickW:'Elige mundo',pickP:'Cada mundo tiene sus cosas para tragar y un gigante final.',world:'Mundo',h4:'Trágate a los agujeros más pequeños y huye de los grandes.',
+  howT:'Cómo se juega',h1:'Arrastra el dedo (o mueve el ratón) para llevar el agujero.',h2:'Trágate todo lo que quepa: cuanto más comes, más grande eres.',h3:'Crece hasta zamparte el gigante de cada mundo (la noria, la pirámide, el cohete…) y llévate el Gran Bocado: +1000 puntos.',pickW:'Elige mundo',pickP:'Cada mundo tiene sus cosas para tragar y un gigante final.',world:'Mundo',h4:'Trágate a los agujeros más pequeños y huye de los grandes.',
   ok:'¡Vale!',pause:'Pausa',resume:'Seguir',quit:'Salir',again:'Otra vez',menu:'Menú',hint:'Arrastra para moverte',hintPc:'Apunta con el ratón hacia donde quieras ir',eaten:'Tragado',level:'Nivel',
-  you:'Tú',best:'Récord',lvlUp:'¡Nivel {n}!',giantGo:'¡Ya puedes con el gigante! Sigue la flecha',ate:'¡Te has tragado a {n}!',deadBy:'¡Te ha tragado {n}!',youWin:'¡Has ganado!',place:'Puesto {n} de {m}',points:'{n} puntos',
+  you:'Tú',best:'Récord',lvlUp:'¡Nivel {n}!',giantGo:'¡Ya puedes con el gigante! Sigue la flecha',bigBite:'¡GRAN BOCADO!',ateGiant:'Te has zampado {g}',botGiant:'¡{n} se ha zampado {g}!',burp:'¡BUAAARP!',ate:'¡Te has tragado a {n}!',deadBy:'¡Te ha tragado {n}!',youWin:'¡Has ganado!',place:'Puesto {n} de {m}',points:'{n} puntos',
   soloWin:'¡Todo tragado!',soloLose:'¡Se acabó el tiempo!',time:'en {t}',left:'Quedan {n}',
   B:[['🏡','Pueblo','Casitas, granjas y parques'],['🏙️','Ciudad','Tiendas, edificios y atascos'],['🎡','Metrópolis','Rascacielos y la gran noria']],
   bots:['Tragaldabas','Don Remolino','La Aspiradora','Señor Tragón','Ñam Ñam','Bocazas','Sumidero','Barriga Llena','Hoyo Negro','Glotón','Desagüe','La Boca']},
  en:{logo:'<span class="w">Gobble</span><span class="w w2">World</span><i class="hole"></i>',tag:'Swallow everything and grow!',play:'Play',solo:'Solo Mode',soloT:'Solo Mode',soloP:'Pick a world and swallow 100% of it before time runs out.',back:'Back',
-  howT:'How to play',h1:'Drag your finger (or move the mouse) to steer the hole.',h2:'Swallow everything that fits: the more you eat, the bigger you get.',h3:'Grow until you can swallow the biggest thing in each world: the Ferris wheel, the pyramid, the rocket…!',pickW:'Pick a world',pickP:'Every world has its own things to gobble and a giant at the end.',world:'World',h4:'Swallow smaller holes and run from bigger ones.',
+  howT:'How to play',h1:'Drag your finger (or move the mouse) to steer the hole.',h2:'Swallow everything that fits: the more you eat, the bigger you get.',h3:'Grow until you can gobble the giant of each world (the Ferris wheel, the pyramid, the rocket…) and score the Big Bite: +1000 points.',pickW:'Pick a world',pickP:'Every world has its own things to gobble and a giant at the end.',world:'World',h4:'Swallow smaller holes and run from bigger ones.',
   ok:'Got it!',pause:'Paused',resume:'Resume',quit:'Quit',again:'Play again',menu:'Menu',hint:'Drag to move',hintPc:'Point the mouse where you want to go',eaten:'Eaten',level:'Level',
-  you:'You',best:'Best',lvlUp:'Level {n}!',giantGo:'You can eat the giant now! Follow the arrow',ate:'You swallowed {n}!',deadBy:'{n} swallowed you!',youWin:'You win!',place:'{n} of {m}',points:'{n} points',
+  you:'You',best:'Best',lvlUp:'Level {n}!',giantGo:'You can eat the giant now! Follow the arrow',bigBite:'BIG BITE!',ateGiant:'You gobbled {g}',botGiant:'{n} gobbled {g}!',burp:'BUUURP!',ate:'You swallowed {n}!',deadBy:'{n} swallowed you!',youWin:'You win!',place:'{n} of {m}',points:'{n} points',
   soloWin:'All swallowed!',soloLose:'Time is up!',time:'in {t}',left:'{n} left',
   B:[['🏡','Village','Cottages, farms and parks'],['🏙️','City','Shops, offices and traffic jams'],['🎡','Metropolis','Skyscrapers and the giant wheel']],
   bots:['Gobbler','Mr Swirl','Vacuum Queen','Big Gulp','Nom Nom','Loudmouth','Sinkhole','Full Belly','Black Hole','Greedy','Drainpipe','Mouthful']}
@@ -1135,8 +1142,68 @@ function makeHole(name,col,me){
   const halo=new THREE.Mesh(haloGeo,haloMat(col));halo.rotation.x=-Math.PI/2;halo.position.y=.06;halo.renderOrder=3;
   const orb=new THREE.Points(orbGeo,orbMat(col));orb.frustumCulled=false;orb.renderOrder=5;
   const lab=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTex(name,col),depthTest:false,transparent:true}));lab.renderOrder=10;
-  g.add(disc,well,bot,swirl,ring,halo,orb,lab);scene.add(g);
-  return {name,col,me,g,disc,well,bot,swirl,ring,halo,orb,lab,deaths:0,fl:0,x:0,z:0,vx:0,vz:0,R:RL[0],Rv:RL[0],lvl:1,xp:0,score:0,dead:0,inv:0,ai:{t:0,tx:0,tz:0},eatT:0,combo:0,kills:0};
+  const face=makeFace();
+  g.add(disc,well,bot,swirl,ring,halo,orb,lab,face.g);scene.add(g);
+  return {face,name,col,me,g,disc,well,bot,swirl,ring,halo,orb,lab,deaths:0,fl:0,x:0,z:0,vx:0,vz:0,R:RL[0],Rv:RL[0],lvl:1,xp:0,score:0,dead:0,inv:0,ai:{t:0,tx:0,tz:0},eatT:0,combo:0,kills:0};
+}
+/* ===================== ZAMPA: la boca con ojos ===================== */
+const GIANT_N={noria:['la noria gigante','the giant Ferris wheel'],f_mega:['el granero gigante','the giant barn'],p_crucero:['el crucero','the cruise ship'],d_braquio:['el braquiosaurio','the brachiosaurus'],
+  l_mega:['el megacohete','the mega rocket'],n_castillo:['el castillo de hielo','the ice castle'],e_gran:['la Gran Pirámide','the Great Pyramid'],s_bolas:['la máquina de chicles gigante','the giant gumball machine'],
+  m_castillo:['el castillo','the castle'],u_atlantis:['la Atlántida','Atlantis']};
+const giantName=k=>{const n=GIANT_N[k];return n?n[LANG==='en'?1:0]:(LANG==='en'?'the giant':'el gigante');};
+const FACE={eye:new THREE.SphereGeometry(1,18,14),white:new THREE.MeshStandardMaterial({color:0xffffff,roughness:.35,emissive:0x222222}),
+  pupil:new THREE.MeshBasicMaterial({color:0x14102a}),shine:new THREE.MeshBasicMaterial({color:0xffffff}),brow:new THREE.BoxGeometry(1,1,1),browM:new THREE.MeshBasicMaterial({color:0x1d1442}),
+  tongueM:new THREE.MeshStandardMaterial({color:0xff6b9a,roughness:.5,emissive:0x3a0a1a}),
+  teeth:(()=>{const g=GB();const n=18;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;g.cone(.085,.24,6,Math.cos(a)*.99,0,Math.sin(a)*.99,0xfffbef,a);}return g.build();})(),
+  teethM:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.4,emissive:0x555555,transparent:true,depthWrite:true})};
+function makeFace(){
+  const f=new THREE.Group(),E=[];
+  for(const sx of [-1,1]){const e=new THREE.Group();e.position.set(sx*.4,.46,-.9);
+    const w=new THREE.Mesh(FACE.eye,FACE.white);w.scale.setScalar(.3);
+    const p=new THREE.Mesh(FACE.eye,FACE.pupil);p.scale.setScalar(.14);
+    const sh=new THREE.Mesh(FACE.eye,FACE.shine);sh.scale.setScalar(.045);
+    const b=new THREE.Mesh(FACE.brow,FACE.browM);b.scale.set(.34,.07,.07);b.position.set(0,.4,.05);
+    const lid=new THREE.Mesh(FACE.brow,FACE.browM);lid.scale.set(.42,.06,.06);lid.position.set(0,0,.22);lid.visible=false;
+    e.add(w,p,sh,b,lid);f.add(e);E.push({g:e,w,p,sh,b,lid,sx});}
+  const teeth=new THREE.Mesh(FACE.teeth,FACE.teethM);teeth.renderOrder=6;
+  const tongue=new THREE.Mesh(FACE.eye,FACE.tongueM);tongue.scale.set(.26,.07,.17);tongue.visible=false;
+  f.add(teeth,tongue);f.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});
+  return {g:f,E,teeth,tongue,blink:1+Math.random()*3,bl:0,happy:0,chomp:0,lick:0,burp:0,scared:0,lx:0,lz:0};
+}
+function faceFx(h,k,t){if(h.face)h.face[k]=Math.max(h.face[k],t);}
+function updFace(h,dt){const F=h.face;if(!F)return;const R=h.Rv;F.g.scale.setScalar(R);
+  const k=1+.75*clamp((4-R)/2.85,0,1);for(const e of F.E){e.g.scale.setScalar(k);e.g.position.set(e.sx*.4*(1+(k-1)*.55),.46+(k-1)*.3,-.9-(k-1)*.2);}
+  for(const k of ['happy','chomp','lick','burp','scared'])F[k]=Math.max(0,F[k]-dt);
+  F.blink-=dt;if(F.blink<=0){F.bl=.13;F.blink=2+Math.random()*3.5;}F.bl=Math.max(0,F.bl-dt);
+  // asustado si hay un agujero más grande cerca (solo el jugador, es barato)
+  if(h.me&&G.mode!=='menu'){let sc=0;for(const o of G.holes){if(o===h||o.dead>0||o.R<h.R*1.22)continue;if(Math.hypot(o.x-h.x,o.z-h.z)<o.R+h.R+10)sc=1;}if(sc)F.scared=.3;}
+  const sp=Math.hypot(h.vx,h.vz)||1,tx2=h.vx/Math.max(sp,6),tz2=h.vz/Math.max(sp,6);F.lx=damp(F.lx,clamp(tx2,-1,1),8,dt);F.lz=damp(F.lz,clamp(tz2,-1,1),8,dt);
+  let ey=1,es=1,br=0,bry=.4;
+  if(F.scared>0){es=1.22;bry=.5;br=.35;}
+  if(F.happy>0||F.lick>0)ey=.42;
+  if(F.burp>0){ey=.08;bry=.52;}
+  if(F.bl>0)ey=Math.min(ey,.1);
+  const pul=F.chomp>0?Math.sin(F.chomp*38)*.5+.5:0;
+  for(const e of F.E){e.w.scale.set(.3*es,.3*es*ey,.3*es);
+    const px=F.lx*.55,py=.32-F.lz*.35,pz=.78,l=Math.hypot(px,py,pz),r=.3*es*.74;
+    e.p.position.set(px/l*r,py/l*r,pz/l*r);e.p.scale.set(.14*(F.scared>0?.75:1),.14*(F.scared>0?.75:1)*Math.max(.15,ey),.14);
+    e.sh.position.set(e.p.position.x+.05,e.p.position.y+.06*ey,e.p.position.z+.08);e.sh.visible=ey>.3;e.p.visible=ey>.12;e.w.visible=ey>.12;e.lid.visible=ey<=.12;e.lid.rotation.z=e.sx*(F.burp>0?.12:0);
+    e.b.position.y=bry*es;e.b.rotation.z=e.sx*(F.burp>0?-.25:F.scared>0?br:(F.happy>0?-.18:.08));}
+  F.teeth.scale.set(1,1+pul*1.6+(F.burp>0?.8:0),1);
+  if(F.lick>0){const u=1-F.lick/.7;F.tongue.visible=true;F.tongue.position.set(Math.sin(u*Math.PI*2)*.5,.06,.86);}else F.tongue.visible=false;
+}
+function burpFx(h){faceFx(h,'burp',.6);if(!h.me)return;sfx.burp();burst(h.x,1+h.Rv*.4,h.z-h.Rv*.6,22,0xe8f4ff,2+h.Rv*.3,3,1.6);
+  _sv.set(h.x,1+h.Rv*.9,h.z-h.Rv*.6).project(camera);const s=document.createElement('span');s.className='l';s.textContent=tx('burp');s.style.left=((_sv.x*.5+.5)*innerWidth)+'px';s.style.top=((-_sv.y*.5+.5)*innerHeight-30)+'px';s.style.fontSize='34px';s.style.setProperty('--r','-6deg');$('pops').appendChild(s);setTimeout(()=>s.remove(),1000);}
+let slowT=0;
+function bigBite(h,o){
+  const g=giantName(o.k);
+  if(!h.me){if(G.mode==='classic')flashMsg(tx('botGiant',{n:h.name,g}),'r');return;}
+  award(h,1000);popPts(1000);slowT=1.1;shake=1;faceFx(h,'happy',1.6);faceFx(h,'lick',.7);
+  flashMsg(tx('bigBite'));$('bigbT').textContent=tx('ateGiant',{g});$('bigbP').textContent='+1000';const b=$('bigb');b.className='';void b.offsetWidth;b.className='on';
+  const cols=[0xffd23f,0xff4fa3,0x38e5ff,0x4ade80,0x9b6bff];for(let i=0;i<5;i++)setTimeout(()=>{if(!G.me)return;const a=Math.random()*6.28,r=h.Rv*.6;burst(h.x+Math.cos(a)*r,1,h.z+Math.sin(a)*r,40,cols[i],6+h.Rv*.5,10,2);},i*120);
+  ringBurst(h,60,0xffd23f);sfx.fanfare();if(navigator.vibrate)try{navigator.vibrate([60,40,120]);}catch(e){}
+  if(G.mode==='classic')LS.set('zm_giant_'+G.wid,1);
+  setTimeout(()=>burpFx(h),1300);
 }
 function holeRemove(h){scene.remove(h.g);h.lab.material.map.dispose();h.lab.material.dispose();for(const m of [h.ring,h.halo,h.swirl,h.orb,h.bot])m.material.dispose();}
 function lvlOf(xp){let l=1;while(l<RL.length&&xp>=LV[l])l++;return l;}
@@ -1145,7 +1212,7 @@ function placeHole(h,dt){
   h.disc.scale.set(R,R,1);h.well.scale.set(R*.995,30+R*2,R*.995);h.bot.scale.set(R,R,1);h.bot.position.y=-(30+R*2)+.05;
   h.swirl.scale.set(R,R,1);h.ring.scale.set(R,R,1);h.halo.scale.set(R,R,1);
   h.fl=Math.max(0,h.fl-dt*2.5);const f=Math.min(1,h.fl)*.8;h.ring.material.uniforms.uF.value=f;h.halo.material.uniforms.uF.value=f;h.swirl.material.uniforms.uF.value=f;h.orb.material.uniforms.uF.value=f;h.orb.material.uniforms.uR.value=R;
-  h.lab.position.set(0,1+R*.32,0);const ls=(h.me?.8:1)+R*.3;h.lab.scale.set(ls*4,ls,1);
+  h.lab.position.set(0,1.6+R*1.3,-R*.95);updFace(h,dt);const ls=(h.me?.8:1)+R*.3;h.lab.scale.set(ls*4,ls,1);
   h.g.visible=h.dead<=0;
   h.ring.visible=!(h.inv>0&&Math.floor(h.inv*8)%2);
 }
@@ -1167,6 +1234,8 @@ const sfx={
   gulp(){tone(300,.5,'square',.1,60);noise(.4,500,.3);},
   dead(){tone(400,.8,'sawtooth',.12,60);},
   tick(){tone(1100,.06,'square',.08);},
+  burp(){tone(95,.5,'sawtooth',.16,70);tone(140,.45,'square',.06,90,.03);noise(.45,320,.35);},
+  fanfare(){[0,4,7,12,7,12,16,19].forEach((s,i)=>tone(392*Math.pow(2,s/12),i>5?.5:.16,'triangle',.16,null,i*.09));noise(1.2,5000,.12,'highpass');tone(80,.9,'sine',.25,40);},
   end(){[0,4,7,11,14,19].forEach((s,i)=>tone(392*Math.pow(2,s/12),.32,'triangle',.14,null,i*.1));}
 };
 const BASS=[0,0,7,7,5,5,3,7],CH=[[0,4,7],[0,4,7],[5,9,12],[3,7,10]],MEL=[12,null,16,14,12,null,9,null,7,9,12,null,14,null,12,null];
@@ -1230,7 +1299,7 @@ function spawn(h,first){
   for(let k=0;k<14;k++){const x=(Math.random()*2-1)*(W.H-20),z=(Math.random()*2-1)*(W.H-20);let md=1e9;for(const o of G.holes)if(o!==h&&o.dead<=0)md=Math.min(md,Math.hypot(o.x-x,o.z-z)-o.R*2);if(md>bd){bd=md;best=[x,z];}}
   h.x=best[0];h.z=best[1];h.vx=h.vz=0;h.dead=0;h.inv=first?0:2;
 }
-function award(h,v){h.score+=v;h.xp+=(G.mode==='solo'?v*1.6:v)*((WORLD&&WORLD.xpk)||1);const l=lvlOf(h.xp);if(l>h.lvl){h.lvl=l;h.fl=2;if(h.me){flashMsg(tx('lvlUp',{n:l}));sfx.level();ringBurst(h,40,0xffd23f);}}h.R=RL[h.lvl-1];if(h.me)updLvl();}
+function award(h,v){h.score+=v;h.xp+=(G.mode==='solo'?v*1.6:v)*((WORLD&&WORLD.xpk)||1);const l=lvlOf(h.xp);if(l>h.lvl){h.lvl=l;h.fl=2;if(h.me){flashMsg(tx('lvlUp',{n:l}));sfx.level();ringBurst(h,40,0xffd23f);setTimeout(()=>burpFx(h),450);}}h.R=RL[h.lvl-1];if(h.me)updLvl();}
 function updLvl(){const h=G.me;if(!h)return;$('lvlT').textContent=tx('level')+' '+h.lvl;const a=LV[h.lvl-1],b=LV[h.lvl]||a+1;$('lvlF').style.width=(h.lvl>=RL.length?100:clamp((h.xp-a)/(b-a)*100,0,100)).toFixed(0)+'%';}
 function flashMsg(t,cls){const m=$('msg');m.textContent=t;m.className='';void m.offsetWidth;m.className='on'+(cls?' '+cls:'');}
 // puntos flotantes sobre el agujero (en pantalla)
@@ -1310,10 +1379,10 @@ function updFalling(dt){
 const TCOL0={arbol:0x6ad46a,arbusto:0x6ad46a,flores:0xff8fc7,persona:0xffd23f,coche:0xff6b6b,furgo:0x7af0ff,bus:0xffd23f,casa:0xffb38a,tienda:0xff8fc7,edificio:0xb9a4ff,torre:0x7af0ff,noria:0xff4fa3,fuente:0x7af0ff};
 const TCOL=Object.assign({},TCOL0,TCOL_X);
 function eatDone(h,o){
-  const v=o.t.v;award(h,v);h.fl=Math.min(2,h.fl+.25+Math.min(1.2,v/120));
+  const v=o.t.v;award(h,v);faceFx(h,'chomp',.28);faceFx(h,'happy',.22);if(v>=650)bigBite(h,o);h.fl=Math.min(2,h.fl+.25+Math.min(1.2,v/120));
   if(h.me||h===G.demo){burst(h.x+(Math.random()-.5)*h.Rv,.4,h.z+(Math.random()-.5)*h.Rv,Math.min(26,4+(v>>2)),TCOL[o.k]||h.col,3+h.Rv*.6,4+Math.min(8,v/30),1+Math.min(2,v/100));}
   if(h.me){const now=G.clock;h.combo=now-h.eatT<.7?h.combo+1:1;h.eatT=now;sfx.pop(h.combo,v);popPts(v);if(v>=150){sfx.big();shake=Math.min(1,shake+.5);}
-    const c=$('combo');if(h.combo>=4){c.textContent='COMBO ×'+h.combo;c.classList.add('on');clearTimeout(c._t);c._t=setTimeout(()=>c.classList.remove('on'),700);}
+    const c=$('combo');if(h.combo===4||h.combo===10)faceFx(h,'lick',.7);if(h.combo>=4){c.textContent='COMBO ×'+h.combo;c.classList.add('on');clearTimeout(c._t);c._t=setTimeout(()=>c.classList.remove('on'),700);}
     if(navigator.vibrate&&v>=60)try{navigator.vibrate(30);}catch(e){}}
 }
 function updLeaning(dt){for(const o of leaning){if(o.st!==0){leaning.delete(o);continue;}if(G.clock-o.leanAt>.05)o.leanT=0;o.lean=damp(o.lean,o.leanT||0,10,dt);if(Math.abs(o.lean)<.002&&!o.leanT){o.lean=0;leaning.delete(o);}setM(o);}}
@@ -1410,7 +1479,7 @@ let camInit=true;const camP=new THREE.Vector3(),camL=new THREE.Vector3();
 function updCam(dt){
   const menu=G.mode==='menu',h=menu?G.demo:G.me;let x=0,z=0,R=4;
   if(h){x=h.x;z=h.z;R=h.Rv;}
-  const port=camera.aspect<1,H=(menu?36+R*2.4:(24+R*3.3))*(port?1.3:1);
+  const port=camera.aspect<1,H=(menu?36+R*2.4:(24+R*3.3))*(port?1.3:1)*(slowT>0?.72:1);
   _p.set(x+(menu?Math.sin(G.clock*.15)*H*.3:0),H,z+H*.62);
   if(camInit){camP.copy(_p);camL.set(x,0,z);camInit=false;}else{camP.lerp(_p,1-Math.exp(-(menu?2:9)*dt));camL.lerp(_s.set(x,0,z-R*.2),1-Math.exp(-(menu?3:11)*dt));}
   camera.position.copy(camP);
@@ -1440,7 +1509,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&playing())pause();});
 function wname(id){const t=THM[id]||CITY_T;return t.name[LANG]||t.name.es;}
 const WCOL={ciudad:['#eaf3ff','#cfe2ff'],granja:['#f0ffe0','#d6f2b0'],puerto:['#e6f8ff','#bfeaff'],feria:['#ffeaf6','#ffd0ea'],dinos:['#e8f8e0','#c8eab4'],luna:['#e6e8f6','#c4c8e6'],polo:['#f2f8ff','#d6e8fa'],desierto:['#fff4dc','#fbe0b0'],super:['#fff6f0','#ffe2d0'],medieval:['#f6f0e6','#e6dac4'],mar:['#e0f6ff','#b0e4f6']};
-function buildWorldList(){$('worldList').innerHTML=THEMES.map(t=>{const b=LS.get('zm_best_'+t.id,0),c=WCOL[t.id]||[];return `<button class="wb${t.id===G.wid?' sel':''}" data-w="${t.id}" style="--wc1:${c[0]};--wc2:${c[1]}">${b?`<span>🏆 ${b}</span>`:''}<em>${t.emoji}</em><b>${esc(t.name[LANG]||t.name.es)}</b><small>${esc(t.desc[LANG]||t.desc.es)}</small></button>`;}).join('');
+function buildWorldList(){$('worldList').innerHTML=THEMES.map(t=>{const b=LS.get('zm_best_'+t.id,0),c=WCOL[t.id]||[];return `<button class="wb${t.id===G.wid?' sel':''}" data-w="${t.id}" style="--wc1:${c[0]};--wc2:${c[1]}">${LS.get('zm_giant_'+t.id,0)?'<i class="crown" title="Gran Bocado">👑</i>':''}${b?`<span>🏆 ${b}</span>`:''}<em>${t.emoji}</em><b>${esc(t.name[LANG]||t.name.es)}</b><small>${esc(t.desc[LANG]||t.desc.es)}</small></button>`;}).join('');
   $('worldList').querySelectorAll('.wb').forEach(el=>el.onclick=()=>{goFull();G.wid=el.dataset.w;LS.set('zm_world',G.wid);newGame('classic');});}
 $('playB').onclick=()=>{buildWorldList();showOv('worldOv');const s=$('worldList').querySelector('.sel');if(s)try{s.scrollIntoView({block:'nearest'});}catch(e){}};
 $('worldBack').onclick=()=>showOv('menu');
@@ -1467,7 +1536,7 @@ function frame(now){
   if(G.paused)return;
   fps.tick(raw);
   U.uT.value+=dt;sky.material.uniforms.uT.value=U.uT.value;
-  step(dt);
+  if(slowT>0){slowT-=raw;step(dt*.3);}else step(dt);
   for(const h of G.holes)placeHole(h,dt);if(G.demo)placeHole(G.demo,dt);
   for(const k in WORLD.meshes)WORLD.meshes[k].instanceMatrix.needsUpdate=true;
   if(WORLD.sea){WORLD.sea.offset.x+=dt*.004;WORLD.sea.offset.y+=dt*.002;}
