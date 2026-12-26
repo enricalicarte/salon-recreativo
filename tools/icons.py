@@ -1803,6 +1803,21 @@ def _(I):
     I.add(f'<rect x="56" y="36" width="190" height="56" rx="14" fill="#ffd60a" stroke="{INK}" stroke-width="7"/><text x="151" y="76" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="30" fill="{INK}">¡SALTA!</text>')
     sparkle(I, 430, 70, 18, '#ffd60a'); sparkle(I, 460, 250, 12, '#2cc8ff'); sparkle(I, 70, 260, 12)
 
+@icon('zona-14-futbol-7')
+def _(I):
+    bg(I, '#2f9a5b', '#0b2a1b', '#ffd23f', .14)
+    # portería con red y balón que entra por la escuadra
+    I.add('<rect x="0" y="392" width="512" height="120" fill="#17653a"/><path d="M0 396 H512" stroke="#fff" stroke-width="8" opacity=".7"/>')
+    I.add('<g stroke="#fff" stroke-width="4" opacity=".5">' + ''.join(f'<path d="M{x} 172 V392"/>' for x in range(96, 440, 32)) + ''.join(f'<path d="M66 {y} H446"/>' for y in range(200, 392, 32)) + '</g>')
+    I.add(f'<path d="M62 396 V166 H450 V396" fill="none" stroke="{INK}" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/><path d="M62 396 V166 H450 V396" fill="none" stroke="#fff" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/>')
+    I.add('<path d="M120 500 Q210 380 350 262" fill="none" stroke="#ffd23f" stroke-width="26" stroke-linecap="round" opacity=".55"/><path d="M160 500 Q240 400 360 280" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".7"/>')
+    fball(I, 366, 252, 66, 14)
+    # escudo con el 14
+    I.add(f'<path d="M72 262 Q134 270 172 244 Q210 270 272 262 V350 Q268 424 172 466 Q76 424 72 350Z" {st(I.lg("#ffd23f", "#f0b21a"))}/><path d="M90 280 Q138 284 172 264 Q206 284 254 280 V348 Q250 408 172 444 Q94 408 90 348Z" fill="#0f3d26" stroke="{INK}" stroke-width="5"/>'
+          f'<text x="172" y="386" text-anchor="middle" font-size="86" {FONT} fill="#ffd23f">14</text>')
+    I.add(f'<text x="256" y="112" text-anchor="middle" font-size="84" {FONT} fill="#ffd23f" stroke="{INK}" stroke-width="16" stroke-linejoin="round" paint-order="stroke">ZONA</text>')
+    sparkle(I, 448, 70, 18); sparkle(I, 66, 60, 13); sparkle(I, 470, 330, 13, '#ffd23f')
+
 for _s in ['catquiz-party','catquiz-com-es-diu-en-catala','catquiz-motle','catquiz-accents','catquiz-anagrama','catquiz-sopa-de-lletres','catquiz-lletres-perdudes','catquiz-penjat-3d','catquiz-barbarismes','catquiz-quiz-de-futbol','catquiz-roda-de-paraules','catquiz-pronoms-febles','catquiz-quiz-d-esportistes','catquiz-quiz-de-castells']:
     ICONS[_s] = (lambda f: (lambda I: (f(I), cat(I, 78, 466, .82))))(ICONS[_s])
 
