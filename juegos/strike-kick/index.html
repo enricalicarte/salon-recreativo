@@ -164,12 +164,14 @@
     <div class="lbl">JUGADORES · EN ESTE MISMO DISPOSITIVO</div>
     <div class="seg" id="npSeg"><button data-np="1">1</button><button data-np="2">2</button><button data-np="3">3</button><button data-np="4">4</button></div>
     <div id="players"></div>
+    <div class="lbl">PORTERO</div>
+    <div class="seg"><button data-gk="1">🧤 Con portero</button><button data-gk="0">Sin portero</button></div>
     <div class="lbl">SENSIBILIDAD DEL GOLPE</div>
     <div class="seg" data-seg><button data-sens="easy">Fácil</button><button data-sens="normal">Normal</button><button data-sens="pro">Pro</button></div>
     <button class="big b1" id="goCam">📷 EMPEZAR CON CÁMARA</button>
     <button class="big b2" id="goNoCam">👆 Jugar sin cámara (deslizando)</button>
     <div id="status"></div>
-    <div class="note">💡 Colócate a unos 2 m para que la cámara te vea de cuerpo entero.<br>La cámara se procesa en tu dispositivo: no se graba ni se envía nada.</div>
+    <div class="note">💡 Colócate a unos 2 m para que la cámara te vea de cuerpo entero.<br>La cámara se procesa en tu dispositivo: no se graba ni se envía nada.<br><span style="opacity:.6;font-size:.85em">Personajes 3D: base de Quaternius (CC0). The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. Estiradas de portero adaptadas de Monteiro et al. (2024), doi.org/10.1038/s41598-024-60074-x, CC BY 4.0.</span></div>
   </div>
 </div>
 
@@ -686,6 +688,57 @@ const SENS_T = {easy:1.1, normal:1.6, pro:2.2};
 function setSens(k){ sens = k; store.set('sk-sens',k); document.querySelectorAll('[data-sens]').forEach(b => b.classList.toggle('on', b.dataset.sens === k)); }
 document.querySelectorAll('[data-sens]').forEach(b => b.addEventListener('click', () => setSens(b.dataset.sens)));
 setSens(sens);
+/* ---------- portero en 3D (avatares de personajes.js, en segundo plano) ----------
+   Se pone delante de los bolos. Si el balón va hacia él, lo para; si va a un lado, se tira tarde y solo
+   llega si el chut es flojo. Un balón parado se va a un lado y apenas tira bolos. */
+let gkOn = store.get('sk-gk','1') === '1';
+function setGk(v){ gkOn = v; store.set('sk-gk', v ? '1' : '0'); document.querySelectorAll('[data-gk]').forEach(b => b.classList.toggle('on', (b.dataset.gk === '1') === v)); if(GK) GK.g.visible = v; }
+document.querySelectorAll('[data-gk]').forEach(b => b.addEventListener('click', () => setGk(b.dataset.gk === '1')));
+let GK = null;
+const GK_Z = -5.3, GK_S = 1.25;   /* delante del primer bolo; un poco más grande, a la escala de la bolera */
+import('../_avatar/personajes.js').then(m => {
+  const p = m.crearPersonaje({portero:true, numero:1, camiseta:'#ff3d9a', pantalon:'#1a0a40', medias:'#ff3d9a', guantes:'#38e8ff', peinado:'revuelto', piel:1});
+  const g = new THREE.Group(); g.add(p.root); g.scale.setScalar(GK_S); g.position.set(0, 0, GK_Z); scene.add(g);
+  p.root.traverse(o => { if(o.isMesh){ o.castShadow = true; } });
+  p.giro = -Math.PI/2; p.haz('quieto', {mezcla:0});
+  GK = {p, g, plan:null, t:0, until:0}; setGk(gkOn);
+}).catch(e => console.warn('portero no disponible', e));
+setGk(gkOn);
+/* alcance lateral de las manos en la parada rasa, por tiempo desde que se tira (m, ya a escala) */
+const GK_REACH = [[0,0],[.2,.57],[.4,.88],[.6,1.56],[.8,1.98],[1,2.32]].map(([t,x]) => [t, x*GK_S]);
+const gkReach = t => { if(t <= 0) return 0; for(let i=1;i<GK_REACH.length;i++) if(t <= GK_REACH[i][0]){ const [t0,x0] = GK_REACH[i-1], [t1,x1] = GK_REACH[i]; return x0 + (x1-x0)*(t-t0)/(t1-t0); } return GK_REACH[GK_REACH.length-1][1]; };
+const gkTime = x => { for(let i=1;i<GK_REACH.length;i++) if(x <= GK_REACH[i][1]){ const [t0,x0] = GK_REACH[i-1], [t1,x1] = GK_REACH[i]; return t0 + (t1-t0)*(x-x0)/(x1-x0); } return 1; };
+function keeperOnShot(power){
+  if(!GK || !gkOn) return;
+  const t = (GK_Z - B.z) / B.vz, xa = B.x + B.vx*t;   /* dónde y cuándo llega el balón */
+  if(t <= 0 || Math.abs(xa) > LANE_HW - .05){ GK.plan = null; return; }
+  const ax = Math.abs(xa), center = ax < .55, side = xa >= 0 ? 1 : -1;
+  /* al centro la para casi siempre; a un lado, solo si el chut es flojo y no se equivoca de lado */
+  const wrong = !center && Math.random() < .12 + power*.2;
+  const saved = center ? power < .75 : (!wrong && ax < .55 + (1 - power)*1.1);
+  let start;
+  if(center) start = .05;
+  else if(saved) start = Math.max(0, t - gkTime(Math.max(0, ax - BALL_R*.4)));   /* llega justo con las manos */
+  else start = Math.max(.12, t - gkTime(Math.max(0, ax - 1.1)));                  /* se tira tarde */
+  GK.plan = {id: center ? 'frente' : 'rasa', lado: wrong ? -side : side, start, saved, t, xa};
+  GK.t = 0;
+}
+function updateKeeper(dt){
+  if(!GK) return; const p = GK.p, k = GK.plan;
+  if(k){
+    GK.t += dt;
+    if(!k.go && GK.t >= k.start){ k.go = true; p.haz(k.id, {mezcla:.06, lado:k.lado}); p.expresion = 'esfuerzo'; }
+    if(k.saved && !k.hit && G.state === 'rolling' && !B.done && !B.gutter && B.z <= GK_Z + BALL_R){
+      k.hit = true; const sp = Math.hypot(B.vx, B.vz);
+      B.vz = Math.abs(B.vz) * .12; B.vx = (B.x >= 0 ? 1 : -1) * Math.max(3, sp*.45); B.z = GK_Z + BALL_R + .02;
+      sfxCrash(.5); shake = Math.max(shake, .25); flash = .5; burst(B.x, .6, B.z, 16, 3, .4, .9, 1, .6);
+      floatText('🧤 ¡PARADÓN!', W/2, H*.32, '#38e8ff', 40);
+      p.expresion = 'alegria';
+    }
+    if(GK.t > k.start + 2.4){ GK.plan = null; p.expresion = null; p.haz('quieto', {mezcla:.45}); }
+  }
+  p.actualiza(dt);
+}
 let best = parseInt(store.get('sk-best','0'),10) || 0;
 
 function newGame(){
@@ -705,7 +758,7 @@ function fireBall(dirX, power, offs=0){
   const ang = clamp(dirX*.42 + offs, -.3, .3), sp = 9 + 7*power;
   B.vx = Math.sin(ang)*sp; B.vz = -Math.cos(ang)*sp;
   G.state = 'rolling'; G.rollT = 0; sfxKick(); rumble(true); vibrate(25);
-  fovPunch = 3; ballGlow.visible = false;
+  fovPunch = 3; ballGlow.visible = false; keeperOnShot(power);
   floatText(`💥 ${Math.round(40 + power*60)}%`, ballScr.x, ballScr.y - ballScr.r*1.6, '#fff', 28);
   burst(B.x, .3, B.z, 18, 2.6, 1, .9, .4, .5);
   return true;
@@ -772,7 +825,7 @@ function finishRoll(){
   } else {
     G.streak = 0;
     if(spare){ showBanner('¡SPARE!', '¡Bien rematado!'); confetti(60); sfxSpare(); shake = .1; vibrate([30,30,50]); floatText('SPARE', pc.x, pc.y, '#7aeaff', 42); }
-    else if(knocked === 0){ showBanner(B.gutter ? '¡CANAL!' : '¡FALLO!', 'Otra vez, que tú puedes'); sfxMiss(); floatText('0', pc.x, pc.y, '#ff8a8a', 40); }
+    else if(knocked === 0){ const par = GK && GK.plan && GK.plan.hit; showBanner(par ? '¡PARADÓN!' : B.gutter ? '¡CANAL!' : '¡FALLO!', par ? 'Chuta más fuerte o más ajustado' : 'Otra vez, que tú puedes'); sfxMiss(); floatText('0', pc.x, pc.y, '#ff8a8a', 40); }
     else { showBanner(`${knocked} ${knocked===1?'BOLO':'BOLOS'}`, ''); floatText('+'+knocked, pc.x, pc.y, '#ffd23f', 44); }
   }
   G.state = 'between'; G.wait = (strike||spare) ? 2.4 : 1.5;
@@ -970,7 +1023,7 @@ function loop(now){
       updateBall(dt);
       G.wait -= dtReal; if(G.wait <= 0 && G.next){ const n = G.next; G.next = null; n(); }
     }
-    updatePins(dt); updateParticles(dt);
+    updatePins(dt); updateParticles(dt); updateKeeper(dt);
     pinkL.intensity = 26 + Math.sin(pulse*2)*5; cyanL.intensity = 26 + Math.cos(pulse*2)*5;
     scoreT += dtReal; if(scoreT > .03){ scoreT = 0; tickScore(); }
   }

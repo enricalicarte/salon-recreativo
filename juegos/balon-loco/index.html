@@ -129,9 +129,10 @@ html,body{margin:0;height:100%;background:#07051a;overflow:hidden;color:#fff;fon
     <p id="msg">Cargando detector de poses…</p>
     <button class="btn" id="btn" disabled>Cargando…</button>
     <button class="btn ghost" id="btnDemo" hidden>Jugar sin cámara (ratón o dedo)</button>
-    <small class="note">Ponte de pie a 2–3 m y que se te vean bien los pies (mejor con zapatillas y buena luz). Solo cuentan los pies.<br>El vídeo se procesa en tu dispositivo y no se envía a ningún sitio.</small>
+    <small class="note">Ponte de pie a 2–3 m y que se te vean bien los pies (mejor con zapatillas y buena luz). Solo cuentan los pies.<br>El vídeo se procesa en tu dispositivo y no se envía a ningún sitio.<br><span style="opacity:.6;font-size:.85em">Personajes 3D: base de Quaternius (CC0). The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. Estiradas de portero adaptadas de Monteiro et al. (2024), doi.org/10.1038/s41598-024-60074-x, CC BY 4.0.</span></small>
   </div>
 </div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 /* ===== Base común de los juegos con cámara: lienzo, audio, música, cámara, MediaPipe, recorte del jugador y efectos ===== */
 const $=s=>document.querySelector(s);
@@ -655,6 +656,52 @@ function drawScene(now){
   if(gm==='chutes')drawGoal(now);
 }
 
+/* ---------- avatares 3D (personajes.js, en segundo plano): portero rival y compañero ---------- */
+let AVA=null,AVK=null,AVT=null;
+import('../_avatar/avatar2d.js').then(async A=>{if(await A.cargar())AVA=A;}).catch(e=>console.warn(e));
+function avKeeper(){
+  if(!AVK&&AVA){const f=new AVA.Figura({portero:true,numero:1,camiseta:'#ffd93d',pantalon:'#1a0a40',medias:'#ffd93d',guantes:'#35f0ff',peinado:'rizos',piel:2},
+    {x0:-3.3,x1:3.3,y0:-.2,y1:2.6,dist:24},{cielo:0xffe6f4,suelo:0x2a1450,hemi:1.4,fuerza:2.2,borde:0x35f0ff,bordeF:1.4});
+    f.p.giro=-Math.PI/2;f.p.haz('quieto',{mezcla:0});AVK={f,last:0,dive:null,at:0,until:0};}
+  return AVK;
+}
+function avMate(){
+  if(!AVT&&AVA){const f=new AVA.Figura({chica:true,numero:10,camiseta:'#16c46a',pantalon:'#0d0626',medias:'#16c46a',peinado:'coleta',piel:1},
+    {x0:-1.3,x1:1.3,y0:-.15,y1:2.25,dist:16},{cielo:0xe6fff0,suelo:0x2a1450,hemi:1.4,fuerza:2.2,borde:0xff3d8b,bordeF:1.2});
+    f.p.haz('quieto',{mezcla:0});AVT={f,last:0,tg:null,a:0,joy:0};}
+  return AVT;
+}
+/* el portero decide al ver salir el chut: si va a pararla se coloca; si no llega, se tira tarde hacia ese lado */
+function keeperReact(sh){
+  const k=avKeeper();keeper.lock=true;if(!k)return;
+  const gb=goalBox(),kx=gb.x+gb.w*(.5+keeper.x*.38),dx=sh.x1-kx,inside=sh.x1>gb.x&&sh.x1<gb.x+gb.w&&sh.y1>gb.y&&sh.y1<gb.y+gb.h;
+  const saved=inside&&Math.abs(dx)<gb.w*.13&&sh.y1>gb.y+gb.h*.2,hy=(gb.y+gb.h-sh.y1)/gb.h;   // altura del balón en la portería (0 suelo, 1 larguero)
+  const lado=dx>0?1:-1;
+  if(!inside){k.dive={id:'quieto'};k.at=0;return;}
+  if(saved)k.dive={id:hy>.6?'aereo':'frente',lado,delay:.05};
+  else k.dive={id:hy<.25?'rasa':hy<.55?'media':hy<.8?'alta':'escuadra',lado,delay:.3};
+  k.at=performance.now()+k.dive.delay*1000;k.started=false;
+}
+function drawKeeper3D(now,kx,ky,kh){
+  const k=avKeeper();if(!k)return false;const f=k.f,p=f.p,dt=k.last?clamp((now-k.last)/1000,0,.05):0;k.last=now;
+  if(k.dive&&k.dive.id!=='quieto'&&!k.started&&now>=k.at){k.started=true;p.haz(k.dive.id,{mezcla:.08,lado:k.dive.lado});p.expresion='esfuerzo';k.until=now+2300;}
+  if(k.started&&now>k.until){k.started=false;k.dive=null;p.expresion=null;p.haz('quieto',{mezcla:.45});keeper.lock=!!(ball&&ball.state==='shot');}
+  p.actualiza(dt);
+  const pxm=kh/1.45;f.dibuja(ctx,new AVA.THREE.Vector3(0,0,0),kx,ky,pxm,DPR);
+  return true;
+}
+function drawMate3D(now,t){
+  const m=avMate();if(!m)return false;const f=m.f,p=f.p,dt=m.last?clamp((now-m.last)/1000,0,.05):0;m.last=now;
+  if(m.tg!==t){m.tg=t;m.a=0;p.giro=-Math.PI/2+(t.side<0?.55:-.55);p.expresion=null;p.haz('quieto',{mezcla:0});}
+  if(t.hit&&!m.joy){m.joy=now+1800;p.expresion='alegria';}
+  if(m.joy&&now>m.joy){m.joy=0;p.expresion=null;}
+  m.a=Math.min(1,m.a+dt*4);p.actualiza(dt);
+  const h=H*.32,pxm=h/1.5;
+  ctx.save();ctx.globalAlpha=.35*m.a;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(t.x,floorY,h*.16,h*.04,0,0,7);ctx.fill();ctx.restore();
+  f.dibuja(ctx,new AVA.THREE.Vector3(0,0,0),t.x,floorY,pxm,DPR,m.a);
+  return true;
+}
+
 /* ---------- portería del fondo (modo chutes) ---------- */
 function goalBox(){const w=Math.min(W*(W<H?.92:.66),H*1.5),h=Math.min(H*.32,w*.42),x=W/2-w/2,y=hz-h+H*.02;return{x,y,w,h};}
 function drawGoal(now){
@@ -667,6 +714,7 @@ function drawGoal(now){
   for(const sx of[g.x+g.w*.12,g.x+g.w*.88]){const r=g.h*.28,a=.6+.4*Math.sin(now/200);ctx.strokeStyle='rgba(255,217,61,'+a+')';ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.beginPath();ctx.arc(sx,g.y+g.h*.28,r,0,7);ctx.stroke();ctx.setLineDash([]);}
   /* portero rival */
   const kx=g.x+g.w*(.5+keeper.x*.38),ky=g.y+g.h,kh=g.h*.85;
+  if(AVA)try{if(drawKeeper3D(now,kx,ky,kh)){ctx.restore();return;}}catch(e){console.warn(e);AVA=null;}
   ctx.fillStyle='#ffd93d';ctx.strokeStyle='#1a0a40';ctx.lineWidth=2;
   ctx.beginPath();ctx.roundRect?ctx.roundRect(kx-kh*.14,ky-kh*.75,kh*.28,kh*.45,6):ctx.rect(kx-kh*.14,ky-kh*.75,kh*.28,kh*.45);ctx.fill();ctx.stroke();
   ctx.strokeStyle='#ffd93d';ctx.lineWidth=kh*.08;ctx.lineCap='round';const arm=Math.sin(now/150)*.3;
@@ -681,12 +729,15 @@ function newTarget(){const side=Math.random()<.5?-1:1;target={side,x:side<0?W*.1
 function drawTarget(now){
   if(!target)return;const t=target,pul=1+.06*Math.sin(now/150);
   const fx2=t.x,fy2=floorY,h=H*.32;
+  let av=false;if(AVA)try{av=drawMate3D(now,t);}catch(e){console.warn(e);AVA=null;}
+  if(!av){
   ctx.save();ctx.globalAlpha=.9;ctx.fillStyle='#0d0626';ctx.strokeStyle='#5dff9a';ctx.lineWidth=3;
   ctx.beginPath();ctx.arc(fx2,fy2-h,h*.12,0,7);ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.roundRect?ctx.roundRect(fx2-h*.16,fy2-h*.86,h*.32,h*.45,12):ctx.rect(fx2-h*.16,fy2-h*.86,h*.32,h*.45);ctx.fill();ctx.stroke();
   ctx.lineCap='round';ctx.lineWidth=h*.08;ctx.strokeStyle='#0d0626';ctx.beginPath();ctx.moveTo(fx2-h*.07,fy2-h*.42);ctx.lineTo(fx2-h*.1,fy2);ctx.moveTo(fx2+h*.07,fy2-h*.42);ctx.lineTo(fx2+h*.1,fy2);ctx.stroke();
   ctx.lineWidth=h*.06;ctx.beginPath();ctx.moveTo(fx2-h*.14,fy2-h*.8);ctx.lineTo(fx2-h*.3,fy2-h*1.05);ctx.moveTo(fx2+h*.14,fy2-h*.8);ctx.lineTo(fx2+h*.3,fy2-h*1.05);ctx.stroke();
   ctx.restore();
+  }
   ctx.save();ctx.translate(t.x,t.y);ctx.scale(pul,pul);
   ctx.globalCompositeOperation='lighter';ctx.drawImage(tintDot('#5dff9a'),-t.r*1.6,-t.r*1.6,t.r*3.2,t.r*3.2);ctx.globalCompositeOperation='source-over';
   ctx.lineWidth=7;ctx.strokeStyle='#5dff9a';ctx.beginPath();ctx.arc(0,0,t.r,0,7);ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(0,0,t.r*.7,0,7);ctx.stroke();
@@ -696,7 +747,7 @@ function drawTarget(now){
 
 /* ---------- balón: aparición según el modo ---------- */
 function spawnBall(){
-  const r=BR();
+  const r=BR();if(AVK&&AVK.dive&&!AVK.started)AVK.dive=null;if(!(AVK&&AVK.started))keeper.lock=false;
   if(gm==='control'){const s=Math.random()<.5?-1:1;ball={x:s<0?-r:W+r,y:H*.35,vx:-s*W*(.42+Math.random()*.12),vy:-H*.5,r,rot:0,state:'live',touches:0};bigText('');}
   else{ball={x:W*(.4+Math.random()*.2),y:-r,vx:(Math.random()-.5)*W*.05,vy:H*.1,r,rot:0,state:'live',touches:0};}
   if(gm==='pases')newTarget();
@@ -741,7 +792,7 @@ function touchBall(p,cx,cy){
     }
   }else if(gm==='chutes'){
     const gb=goalBox(),side=clamp((b.x-cx)/(p.r+b.r)*.8+p.vx/(W*1.1),-1.15,1.15),up=clamp(-p.vy/(H*1.8)+.4,0,1);
-    shot={x0:b.x,y0:b.y,x1:gb.x+gb.w*(.5+side*.5),y1:gb.y+gb.h*(1-up*.95),t:0,T:.6,r0:b.r};b.state='shot';sfx.whoosh();tone(110,.15,'sine',.4,-50);
+    shot={x0:b.x,y0:b.y,x1:gb.x+gb.w*(.5+side*.5),y1:gb.y+gb.h*(1-up*.95),t:0,T:.6,r0:b.r};b.state='shot';keeperReact(shot);sfx.whoosh();tone(110,.15,'sine',.4,-50);
   }
 }
 function updateBall(dt,now){
@@ -844,7 +895,7 @@ function frame(now){
       if(msg){bigText(msg);$('#big').classList.add('small');}else if(/No te veo|pies/.test($('#big').textContent)){bigText('');$('#big').classList.remove('small');}}
   }
   if(state==='play'||state==='over')updateBall(dt,now);
-  keeper.x+=keeper.dir*dt*(.5+okCount*.03);if(Math.abs(keeper.x)>1){keeper.x=Math.sign(keeper.x);keeper.dir*=-1;}
+  if(!keeper.lock)keeper.x+=keeper.dir*dt*(.5+okCount*.03);if(Math.abs(keeper.x)>1){keeper.x=Math.sign(keeper.x);keeper.dir*=-1;}
   shown=lerp(shown,score,Math.min(1,dt*8));const sv=Math.round(shown);if(el.score.textContent!==String(sv))el.score.textContent=sv;
   auraCol=streak>=3||touches>=10?'#ffc400':'#ff9500';
   ctx.save();

@@ -126,9 +126,10 @@ html,body{margin:0;height:100%;background:#07051a;overflow:hidden;color:#fff;fon
     <p id="msg">Cargando detector de poses…</p>
     <button class="btn" id="btn" disabled>Cargando…</button>
     <button class="btn ghost" id="btnDemo" hidden>Jugar sin cámara (ratón o dedo)</button>
-    <small class="note">Ponte de frente a 1,5–2 m, con los brazos a la vista. Muévete y estírate: casi todo va a las escuadras.<br>El vídeo se procesa en tu dispositivo y no se envía a ningún sitio.</small>
+    <small class="note">Ponte de frente a 1,5–2 m, con los brazos a la vista. Muévete y estírate: casi todo va a las escuadras.<br>El vídeo se procesa en tu dispositivo y no se envía a ningún sitio.<br><span style="opacity:.6;font-size:.85em">Personajes 3D: base de Quaternius (CC0). The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. Estiradas de portero adaptadas de Monteiro et al. (2024), doi.org/10.1038/s41598-024-60074-x, CC BY 4.0.</span></small>
   </div>
 </div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 /* ===== Base común de los juegos con cámara: lienzo, audio, música, cámara, MediaPipe, recorte del jugador y efectos ===== */
 const $=s=>document.querySelector(s);
@@ -691,7 +692,45 @@ function updateShots(dt,now){
   }
   shots=shots.filter(s=>!(s.state==='saved'&&(s.y>H+s.r*2||s.x<-s.r*2||s.x>W+s.r*2))&&!(s.state==='goal'&&s.t>s.T+1.2));
 }
+/* ---------- delantero en 3D (avatares de personajes.js; se carga en segundo plano) ---------- */
+let AV=null;
+import('../_avatar/avatar2d.js').then(async A=>{
+  if(!await A.cargar())return;
+  const fig=new A.Figura({numero:9,camiseta:'#ff3d5a',pantalon:'#1a0a40',medias:'#ff3d5a',ribete:'#ffffff',peinado:'tupe',piel:1},
+    {x0:-2.2,x1:2.2,y0:-.2,y1:2.3,dist:18},{cielo:0xcfd8ff,suelo:0x1b2a5a,hemi:1.3,fuerza:2.4,borde:0xffe3a0});
+  fig.p.giro=-Math.PI/2;
+  const tc={},bc={};
+  for(const id of['chut','coloca','pica','punta']){tc[id]=A.contacto(fig.p,id);fig.p.ponEn(tc[id]);bc[id]=fig.p.balon.clone();}
+  fig.p.haz('quieto',{mezcla:0});
+  AV={A,fig,tc,bc,cur:null,id:'chut',mir:false,ct:0,alpha:0,x:W/2,y:0,last:0,idle:true};
+}).catch(e=>console.warn(e));
+/* qué chut según el tiro: el colocado va hacia la izquierda de la pantalla y el de empeine hacia la derecha; si el tiro va al otro lado, se refleja */
+const KICK={normal:'chut','cañonazo':'chut',curva:'coloca',vaselina:'pica',rasa:'punta'},KDUR={chut:3.4,coloca:3.4,pica:2.6,punta:2.6};
+function drawStriker3D(now){
+  const a=AV,f=a.fig,p=f.p,dt=a.last?clamp((now-a.last)/1000,0,.05):0;a.last=now;
+  const s=shots.find(q=>q.state==='aim');
+  if(s&&s!==a.cur){
+    a.cur=s;a.id=KICK[s.type]||'chut';
+    const goesRight=s.tx>s.sx;a.mir=a.id==='coloca'?goesRight:a.id==='chut'?!goesRight:Math.random()<.5;
+    f.espejo(a.mir);p.haz(a.id,{mezcla:0});a.x=s.sx;a.y=s.sy;a.alpha=0;a.idle=false;
+  }
+  if(!a.idle){
+    if(a.cur&&a.cur.state==='aim')a.ct=a.tc[a.id]+a.cur.t;else a.ct+=dt;
+    p.ponEn(Math.max(0,a.ct));a.alpha=Math.min(1,a.alpha+dt*6);
+    if(a.ct>KDUR[a.id]-.05){a.idle=true;p.fija();p.haz('quieto',{mezcla:.35});}
+  }else{p.actualiza(dt);a.alpha+=((state==='play'?.55:.35)-a.alpha)*Math.min(1,dt*3);}
+  /* tamaño: como el muñeco de antes, un poco más grande para que se vea bien */
+  const pxm=H*.24/1.55,anc=f.mundo(a.bc[a.id]);
+  /* sombra */
+  const c=f.mundo(p.centro()),sh=f.aPantalla(new AV.A.THREE.Vector3(c.x,0,c.z),anc,a.x,a.y,pxm);
+  ctx.save();ctx.globalAlpha=.35*a.alpha;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(sh.x,sh.y+2,pxm*.32,pxm*.07,0,0,7);ctx.fill();ctx.restore();
+  f.dibuja(ctx,anc,a.x,a.y,pxm,DPR,a.alpha);
+  /* balón en el pie hasta el golpeo (después lo lleva el juego) */
+  if(!a.idle&&a.cur&&a.cur.state==='aim'&&p.balon){const b=f.aPantalla(f.mundo(p.balon),anc,a.x,a.y,pxm);drawBall(b.x,b.y,Math.max(4,pxm*.11),0,a.cur.gold);}
+  return true;
+}
 function drawStriker(now){
+  if(AV)try{if(drawStriker3D(now))return;}catch(e){console.warn(e);AV=null;}
   const s=shots.find(q=>q.state==='aim')||shots.find(q=>q.state==='fly'&&q.p<.25);
   const x=s?s.sx:W/2,y=hz+(H-hz)*.1,h=H*.11,t=s&&s.state==='aim'?clamp(1+s.t,0,1):1;
   const run=s&&s.state==='aim'?Math.sin(now/70)*.25:0,kick=s&&s.state==='fly'?1:0;
